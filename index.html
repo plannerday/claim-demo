@@ -102,6 +102,17 @@
   .input:focus{border-color:#1b4fd8;box-shadow:0 0 0 3px rgba(27,79,216,.18)}
   .input::placeholder{color:#6b7789;opacity:1}
   .field-hint{font-size:12.5px;color:#5b687c;margin:5px 0 0}
+  select.input{
+    padding-right:38px;cursor:pointer;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M6 9l6 6 6-6' stroke='%235b687c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat:no-repeat;background-position:right 13px center;background-size:16px 16px;
+  }
+  select.input::-ms-expand{display:none}
+  input[type="date"].input{display:block;-webkit-appearance:none;appearance:none;line-height:46px;min-width:0}
+  input[type="date"].input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
+  .form-sec{margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1}
+  .form-sec-title{font-size:15.5px;font-weight:800;color:#0f2a52;margin:0 0 2px}
+  .form-sec-sub{font-size:12.5px;color:#5b687c;margin:0;line-height:1.5}
 
   /* 1단계 청구 유형 */
   .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
@@ -339,7 +350,7 @@
 
   <div class="quickfill">
     <button type="button" class="btn-fill" id="btnFill">예시 데이터 채우기</button>
-    <span class="qf-hint">한 번 누르면 이름·연락처·계좌·서명·샘플 영수증이 채워지고 4단계로 바로 이동합니다.</span>
+    <span class="qf-hint">한 번 누르면 이름·연락처·은행·계좌·사고일·경위·병원·진단명·서명·샘플 영수증이 채워지고 4단계로 바로 이동합니다.</span>
   </div>
 
   <ol class="stepper" aria-label="진행 단계">
@@ -397,8 +408,52 @@
     <label class="field-label" for="fPhone">연락처</label>
     <input class="input" id="fPhone" type="tel" inputmode="tel" placeholder="010-1234-5678" maxlength="13" autocomplete="tel">
 
+    <label class="field-label" for="fBank">은행명</label>
+    <select class="input" id="fBank" autocomplete="off">
+      <option value="">은행 선택</option>
+      <option value="KB국민은행">KB국민은행</option>
+      <option value="신한은행">신한은행</option>
+      <option value="우리은행">우리은행</option>
+      <option value="하나은행">하나은행</option>
+      <option value="NH농협은행">NH농협은행</option>
+      <option value="IBK기업은행">IBK기업은행</option>
+      <option value="카카오뱅크">카카오뱅크</option>
+      <option value="토스뱅크">토스뱅크</option>
+      <option value="케이뱅크">케이뱅크</option>
+      <option value="우체국">우체국</option>
+      <option value="SC제일은행">SC제일은행</option>
+      <option value="부산은행">부산은행</option>
+      <option value="경남은행">경남은행</option>
+      <option value="iM뱅크">iM뱅크(대구은행)</option>
+      <option value="광주은행">광주은행</option>
+      <option value="전북은행">전북은행</option>
+      <option value="제주은행">제주은행</option>
+      <option value="수협은행">수협은행</option>
+      <option value="신협">신협</option>
+      <option value="새마을금고">새마을금고</option>
+      <option value="__direct__">직접 입력</option>
+    </select>
+    <input class="input" id="fBankCustom" type="text" placeholder="은행 이름 직접 입력" maxlength="8" autocomplete="off" hidden aria-label="은행명 직접 입력" style="margin-top:8px">
+
     <label class="field-label" for="fAccount">환급받을 계좌번호</label>
-    <input class="input" id="fAccount" type="text" inputmode="numeric" placeholder="은행명 없이 계좌번호만 입력" maxlength="20" autocomplete="off">
+    <input class="input" id="fAccount" type="text" inputmode="numeric" placeholder="예: 110-123-456789" maxlength="20" autocomplete="off">
+
+    <div class="form-sec">
+      <h3 class="form-sec-title">진료·사고 정보</h3>
+      <p class="form-sec-sub">삼성화재 공식 청구서의 ‘사고사항’ 칸에 함께 찍힙니다. 비워 둔 항목은 그 칸이 빈칸으로 남습니다.</p>
+
+      <label class="field-label" for="fAccDate">사고일(발병일)</label>
+      <input class="input" id="fAccDate" type="date" autocomplete="off">
+
+      <label class="field-label" for="fAccDesc">사고(내원) 경위</label>
+      <input class="input" id="fAccDesc" type="text" placeholder="예: 급성 인후염 통원 치료" maxlength="50" autocomplete="off">
+
+      <label class="field-label" for="fHospital">병원명(진료과) <small>선택</small></label>
+      <input class="input" id="fHospital" type="text" placeholder="예: 거창사랑병원" maxlength="18" autocomplete="off">
+
+      <label class="field-label" for="fDiagnosis">진단명 <small>선택</small></label>
+      <input class="input" id="fDiagnosis" type="text" placeholder="예: 급성 인후염" maxlength="26" autocomplete="off">
+    </div>
 
     <div class="field-label" id="sigLabel">자필 서명</div>
     <div class="sig-wrap" id="sigWrap">
@@ -462,7 +517,7 @@
           <strong>삼성화재 공식 보험금 청구서 PDF</strong>
           <span class="pdf-badge">실제 공식 양식 연동</span>
         </div>
-        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서 양식에 입력한 인적사항·계좌·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.</p>
+        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서 양식에 입력한 인적사항·은행·계좌·사고일·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.</p>
         <div class="actions" style="margin-top:0">
           <button type="button" class="btn btn-primary btn-block" id="btnSavePdf">실제 삼성화재 청구서 PDF 저장하기</button>
         </div>
@@ -641,7 +696,7 @@
     step: 1,
     claimType: 'disease',
     insurers: new Set(),
-    fields: { name:'', birth:'', phone:'', account:'' },
+    fields: { name:'', birth:'', phone:'', bank:'', account:'', accidentDate:'', accidentDesc:'', hospital:'', diagnosis:'' },
     varFax: {},
     signature: false,
     files: [],
@@ -695,6 +750,15 @@
     var d = new Date();
     function p(n){ return n < 10 ? '0' + n : '' + n; }
     return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+  function fmtDateDot(iso){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    if(!m) return '';
+    return m[1] + '. ' + Number(m[2]) + '. ' + Number(m[3]) + '.';
+  }
+  function orDash(v){ v = String(v == null ? '' : v).trim(); return v || '-'; }
+  function bankAccountLine(){
+    return [state.fields.bank, state.fields.account].filter(function(v){ return v && String(v).trim(); }).join(' ') || '-';
   }
 
   /* ------------------------------------------------------------------ */
@@ -892,7 +956,8 @@
   /* ------------------------------------------------------------------ */
   /* 2단계 : 인적사항 + 서명                                             */
   /* ------------------------------------------------------------------ */
-  var fieldMap = { name:'fName', birth:'fBirth', phone:'fPhone', account:'fAccount' };
+  var fieldMap = { name:'fName', birth:'fBirth', phone:'fPhone', account:'fAccount',
+                   accidentDate:'fAccDate', accidentDesc:'fAccDesc', hospital:'fHospital', diagnosis:'fDiagnosis' };
   Object.keys(fieldMap).forEach(function(k){
     var el = $(fieldMap[k]);
     el.addEventListener('input', function(){
@@ -900,6 +965,31 @@
       clearMsg('msg2');
       refreshStepper();
     });
+  });
+
+  function syncBankFromUi(){
+    var sel = $('fBank');
+    var custom = $('fBankCustom');
+    if(sel.value === '__direct__'){
+      custom.hidden = false;
+      state.fields.bank = custom.value.trim();
+    } else {
+      custom.hidden = true;
+      state.fields.bank = sel.value;
+    }
+  }
+  $('fBank').addEventListener('change', function(){
+    syncBankFromUi();
+    clearMsg('msg2');
+    refreshStepper();
+    if($('fBank').value === '__direct__'){ $('fBankCustom').focus(); }
+  });
+  $('fBankCustom').addEventListener('input', function(){
+    if($('fBank').value === '__direct__'){
+      state.fields.bank = $('fBankCustom').value.trim();
+    }
+    clearMsg('msg2');
+    refreshStepper();
   });
 
   var sigCanvas = $('sigCanvas');
@@ -1130,7 +1220,7 @@
     g.fillText('환자 성명', 60, 205);
     g.fillText(state.fields.name || '홍길동', 150, 205);
     g.textAlign = 'right';
-    g.fillText('진료일 2026-12-20', 580, 205);
+    g.fillText('진료일 ' + (/^\d{4}-\d{2}-\d{2}$/.test(state.fields.accidentDate || '') ? state.fields.accidentDate : isoToday()), 580, 205);
     g.textAlign = 'left';
     g.fillStyle = '#5b687c';
     g.font = '500 14px ' + FONT;
@@ -1249,7 +1339,11 @@
           '<dt>청구 유형</dt><dd>' + esc(type.label) + ' · ' + esc(type.sub) + '</dd>' +
           '<dt>신청인</dt><dd>' + esc(state.fields.name) + ' (' + esc(state.fields.birth) + '-*******)</dd>' +
           '<dt>연락처</dt><dd>' + esc(state.fields.phone) + '</dd>' +
-          '<dt>환급 계좌</dt><dd>' + esc(state.fields.account) + '</dd>' +
+          '<dt>환급 계좌</dt><dd>' + esc(bankAccountLine()) + '</dd>' +
+          '<dt>사고일</dt><dd>' + esc(orDash(fmtDateDot(state.fields.accidentDate))) + '</dd>' +
+          '<dt>사고 경위</dt><dd>' + esc(orDash(state.fields.accidentDesc)) + '</dd>' +
+          '<dt>병원명</dt><dd>' + esc(orDash(state.fields.hospital)) + '</dd>' +
+          '<dt>진단명</dt><dd>' + esc(orDash(state.fields.diagnosis)) + '</dd>' +
         '</dl>' +
         '<div class="sheet-sig">' +
           '<span class="lbl">자필 서명</span>' +
@@ -1414,9 +1508,24 @@
       ['청구 유형', type.label + ' (' + type.sub + ')'],
       ['신청인', (state.fields.name || '-') + ' (' + (state.fields.birth || '-') + '-*******)'],
       ['연락처', state.fields.phone || '-'],
-      ['환급 계좌', state.fields.account || '-'],
+      ['환급 계좌', bankAccountLine()],
+      ['사고일', fmtDateDot(state.fields.accidentDate) || '-'],
+      ['사고 경위', orDash(state.fields.accidentDesc)],
+      ['병원명', orDash(state.fields.hospital)],
+      ['진단명', orDash(state.fields.diagnosis)],
       ['작성일', formatDateKR() + ' · 서버 저장 0%']
     ];
+    function fitFill(text, x, ty, maxW, base, min, weight){
+      var sz = base;
+      g.font = weight + ' ' + sz + 'px ' + FONT;
+      while(sz > min && g.measureText(text).width > maxW){ sz -= 1; g.font = weight + ' ' + sz + 'px ' + FONT; }
+      if(g.measureText(text).width > maxW){
+        var tw = g.measureText(text).width;
+        var n = Math.max(4, Math.floor(text.length * maxW / tw) - 1);
+        text = text.slice(0, n) + '…';
+      }
+      g.fillText(text, x, ty);
+    }
     var boxH = 24 + infoRows.length * 44 + 16;
     roundRectPath(g, PAD, y, CW, boxH, 16);
     g.fillStyle = '#f7f9fc'; g.fill();
@@ -1427,8 +1536,7 @@
       g.font = '600 22px ' + FONT;
       g.fillText(r[0], PAD + 26, iy + 24);
       g.fillStyle = '#14213a';
-      g.font = '700 23px ' + FONT;
-      g.fillText(r[1], PAD + 190, iy + 24);
+      fitFill(r[1], PAD + 190, iy + 24, CW - 190 - 26, 23, 14, '700');
       iy += 44;
     });
     y += boxH + 40;
@@ -1585,7 +1693,8 @@
     var sig = '';
     try { sig = sigCanvas.toDataURL('image/png'); } catch(e) { sig = ''; }
     return hashStr(JSON.stringify([
-      state.claimType, f.name, f.birth, f.phone, f.account,
+      state.claimType, f.name, f.birth, f.phone, f.bank, f.account,
+      f.accidentDate, f.accidentDesc, f.hospital, f.diagnosis,
       state.files.map(function(x){ return [x.id, x.name, x.size]; }),
       isoToday(), hashStr(sig)
     ]));
@@ -1635,7 +1744,12 @@
         name: state.fields.name,
         birth: state.fields.birth,
         phone: state.fields.phone,
+        bank: state.fields.bank,
         account: state.fields.account,
+        accidentDate: state.fields.accidentDate,
+        accidentDesc: state.fields.accidentDesc,
+        hospital: state.fields.hospital,
+        diagnosis: state.fields.diagnosis,
         claimType: state.claimType,
         signPngBytes: sigBytes,
         signDate: isoToday(),
@@ -1650,7 +1764,7 @@
       pdfCacheState = { sig: sigKey, built: res, blob: blob, url: url };
 
       var attachPart = res.attachPages > 0 ? ' + 첨부 서류 ' + res.attachPages + '페이지' : ' · 첨부 서류 없음';
-      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서 ' + res.formPages + '페이지' + attachPart + '). 입력한 인적사항·계좌·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
+      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서 ' + res.formPages + '페이지' + attachPart + '). 입력한 인적사항·은행·계좌·사고일·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
       $('pdfPreviewCap').textContent = '생성된 PDF: 총 ' + res.pageCount + '페이지 · ' + res.fileName;
       var note = '첫 페이지(삼성화재 공식 보험금 청구서) 미리보기입니다.';
       if(res.attached && res.attached.length) note += ' 합쳐진 첨부: ' + res.attached.join(', ') + '.';
@@ -1664,7 +1778,7 @@
       return res;
     } catch(err){
       if(myGen !== pdfGen) return null;
-      $('officialPdfDesc').textContent = '삼성화재 공식 청구서 양식에 입력한 인적사항·계좌·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.';
+      $('officialPdfDesc').textContent = '삼성화재 공식 청구서 양식에 입력한 인적사항·은행·계좌·사고일·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.';
       setMsg('msgPdf', '공식 청구서 PDF를 만들지 못했습니다. ' + (err && err.message ? err.message : '다시 시도해 주세요.'), 'err');
       btn.disabled = false;
       btn.textContent = '실제 삼성화재 청구서 PDF 저장하기';
@@ -1852,11 +1966,19 @@
     $('insSearch').value = '';
     renderInsurers();
 
-    state.fields = { name:'홍길동', birth:'870323', phone:'010-1234-5678', account:'110-123-456789' };
+    state.fields = { name:'홍길동', birth:'870323', phone:'010-1234-5678', bank:'신한은행', account:'110-123-456789',
+                     accidentDate:'2026-12-26', accidentDesc:'급성 인후염 통원 치료', hospital:'거창사랑병원', diagnosis:'급성 인후염' };
     $('fName').value = '홍길동';
     $('fBirth').value = '870323';
     $('fPhone').value = '010-1234-5678';
+    $('fBank').value = '신한은행';
+    $('fBankCustom').value = '';
+    $('fBankCustom').hidden = true;
     $('fAccount').value = '110-123-456789';
+    $('fAccDate').value = '2026-12-26';
+    $('fAccDesc').value = '급성 인후염 통원 치료';
+    $('fHospital').value = '거창사랑병원';
+    $('fDiagnosis').value = '급성 인후염';
 
     drawDemoSignature();
     addSampleReceipt(true);

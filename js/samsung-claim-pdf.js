@@ -152,6 +152,8 @@
 
     var claimMap = { disease: 'disease', injury: 'injury', auto: 'traffic', dental: 'disease', liability: '', pet: '' };
     var signDate = /^\d{4}-\d{2}-\d{2}$/.test(opts.signDate || '') ? opts.signDate : todayISO();
+    var accM = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(opts.accidentDate || ''));
+    var txt = function (v) { return String(v == null ? '' : v).trim(); };
     var S = {
       name: opts.name || '',
       job: '',
@@ -161,9 +163,10 @@
       contractor_same: true, cname: '', crrn: '',
       claim_type: claimMap.hasOwnProperty(opts.claimType) ? claimMap[opts.claimType] : 'disease',
       additional: false, other_ins: false,
-      acc_y: '', acc_m: '', acc_d: '', place: '', hospital: '', diagnosis: '', desc: '',
+      acc_y: accM ? accM[1] : '', acc_m: accM ? accM[2] : '', acc_d: accM ? accM[3] : '',
+      place: '', hospital: txt(opts.hospital), diagnosis: txt(opts.diagnosis), desc: txt(opts.accidentDesc),
       coverages: ['실손', '입원', '진단'], med: false,
-      bank: '', account: opts.account || '', holder: opts.name || '', hrrn: '',
+      bank: txt(opts.bank), account: opts.account || '', holder: opts.name || '', hrrn: '',
       sign_date: signDate, claimant_same: true, claimant: opts.name || '', claimant_rrn: '',
       claimant_phone: opts.phone || '', legal_rep: false,
       id_type: '', id_issue_date: '', id_license_no: '', id_license_serial: '',
@@ -182,6 +185,19 @@
     if (opts.claimType === 'dental') notes.push('치아 청구는 공식 양식의 사고유형 중 [질병]에 체크했습니다.');
     if (opts.claimType === 'liability' || opts.claimType === 'pet') notes.push('공식 양식의 사고유형(상해·질병·교통상해)에 해당하는 칸이 없어 사고유형 표시는 비워 두었습니다.');
     notes.push('청구 담보는 설계사데이 기본값(실손·입원·진단)으로 체크했습니다. 회사가 지급 가능한 모든 보험금을 함께 검토합니다.');
+    var blankFixed = ['직장명(하시는 일)', '사고장소'];
+    if (S.claim_type === 'traffic') blankFixed.push('교통사고 상세(차량번호·탑승위치·자동차보험 접수)');
+    blankFixed.push('주민등록번호 뒷자리');
+    notes.push('입력 칸이 없어 빈칸으로 남는 항목: ' + blankFixed.join('·') + '.');
+    var blankInput = [];
+    if (!S.bank) blankInput.push('은행명');
+    if (!S.acc_y) blankInput.push('사고일');
+    if (!S.desc) blankInput.push('사고(내원) 경위');
+    if (!S.hospital) blankInput.push('병원명');
+    if (!S.diagnosis) blankInput.push('진단명');
+    if (blankInput.length) notes.push('아직 입력하지 않아 빈칸인 항목: ' + blankInput.join('·') + '.');
+    else notes.push('은행명·사고일·사고(내원) 경위·병원명·진단명은 입력한 값대로 찍었습니다.');
+    notes.push('예금주는 신청인 성명으로 찍었습니다.');
 
     var byPage = data.ops || {};
     for (var pkey in byPage) {
