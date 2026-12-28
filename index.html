@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>보험금 간편청구 시안 (1안 · 2안)</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+  body{
+    background:#eef2f7;
+    color:#14213a;
+    font-family:'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size:16px;
+    line-height:1.55;
+    word-break:keep-all;
+    overflow-wrap:anywhere;
+    overflow-x:hidden;
+  }
+  button,input{font-family:inherit;font-size:inherit;color:inherit}
+  button{cursor:pointer}
+  [hidden]{display:none !important}
+  :focus-visible{outline:3px solid #1b4fd8;outline-offset:2px}
+
+  .page{
+    width:100%;
+    max-width:720px;
+    margin:0 auto;
+    padding:14px 16px calc(56px + env(safe-area-inset-bottom));
+  }
+
+  /* 상단 */
+  .top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 2px 12px}
+  .brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:19px;letter-spacing:-.3px;color:#0f2a52}
+  .brand svg{flex:none}
+  .tag{font-size:12.5px;font-weight:700;color:#1740a8;background:#e8f0ff;border:1px solid #c7d8ff;padding:5px 10px;border-radius:999px;white-space:nowrap}
+
+  .banner{
+    display:flex;align-items:flex-start;gap:8px;
+    background:#fff6e5;border:1px solid #f0c36d;color:#6b4400;
+    border-radius:12px;padding:11px 13px;font-size:14px;font-weight:700;line-height:1.45;
+    margin-bottom:12px;
+  }
+  .banner svg{flex:none;margin-top:2px}
+
+  /* 1안/2안 탭 */
+  .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e3e9f1;border-radius:14px;padding:5px;margin-bottom:8px}
+  .tab{
+    min-height:64px;min-width:0;border:2px solid transparent;background:transparent;border-radius:10px;
+    padding:7px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+    color:#334155;line-height:1.3;text-align:center;
+  }
+  .tab .t{font-size:13.5px;font-weight:800;letter-spacing:-.3px}
+  .tab .s{font-size:11px;font-weight:600;color:#4d5b70}
+  .tab[aria-selected="true"]{background:#fff;border-color:#1b4fd8;box-shadow:0 2px 8px rgba(15,42,82,.10);color:#0f2a52}
+  .tab[aria-selected="true"] .s{color:#1740a8}
+  .mode-note{font-size:13.5px;color:#3f4f66;padding:2px 4px 12px;line-height:1.5}
+
+  /* 예시 데이터 채우기 */
+  .quickfill{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+  .btn-fill{
+    min-height:46px;padding:0 16px;border-radius:11px;border:2px solid #1b4fd8;background:#fff;
+    color:#1740a8;font-weight:800;font-size:14.5px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  }
+  .btn-fill:hover{background:#f3f7ff}
+  .qf-hint{font-size:12.5px;color:#4d5b70;flex:1;min-width:180px;line-height:1.45}
+
+  /* 단계 표시 */
+  .stepper{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:0 0 12px;padding:0;list-style:none}
+  .stepper li{min-width:0}
+  .stepper button{
+    width:100%;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    background:#fff;border:1.5px solid #d7dfea;border-radius:10px;color:#4d5b70;
+    font-size:11.5px;font-weight:700;padding:6px 2px;line-height:1.25;text-align:center;
+  }
+  .stepper .num{
+    width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:#e9eef5;color:#3f4f66;font-size:12.5px;font-weight:800;flex:none;
+  }
+  .stepper button[aria-current="step"]{border-color:#1b4fd8;background:#f3f7ff;color:#0f2a52}
+  .stepper button[aria-current="step"] .num{background:#1b4fd8;color:#fff}
+  .stepper button.done{border-color:#b9dcc9;color:#0f5a34}
+  .stepper button.done .num{background:#0f6b42;color:#fff}
+
+  /* 카드 공통 */
+  .card{
+    background:#fff;border:1px solid #d9e1ec;border-radius:16px;padding:18px 16px;
+    box-shadow:0 4px 14px rgba(15,42,82,.05);margin-bottom:14px;
+  }
+  .eyebrow{font-size:13px;font-weight:800;color:#1740a8;margin:0 0 4px}
+  h2.sec-title{font-size:20px;font-weight:800;letter-spacing:-.4px;margin:0 0 6px;color:#0f2a52;line-height:1.35}
+  .sec-sub{font-size:14px;color:#4d5b70;margin:0 0 14px;line-height:1.5}
+
+  /* 입력 */
+  .field-label{display:block;font-size:14px;font-weight:800;margin:14px 0 6px;color:#1c2c44}
+  .field-label small{font-weight:600;color:#5b687c;font-size:12.5px;margin-left:4px}
+  .input{
+    width:100%;height:50px;border:1.5px solid #cbd5e1;border-radius:11px;padding:0 13px;
+    background:#fff;font-size:16px;color:#14213a;outline:none;appearance:none;
+  }
+  .input:focus{border-color:#1b4fd8;box-shadow:0 0 0 3px rgba(27,79,216,.18)}
+  .input::placeholder{color:#6b7789;opacity:1}
+  .field-hint{font-size:12.5px;color:#5b687c;margin:5px 0 0}
+
+  /* 1단계 청구 유형 */
+  .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+  .type-btn{
+    min-height:64px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;padding:9px 12px;
+    text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;
+  }
+  .type-btn .lab{font-size:15.5px;font-weight:800;color:#14213a;line-height:1.3}
+  .type-btn .sub{font-size:12.5px;color:#5b687c;line-height:1.3}
+  .type-btn[aria-pressed="true"]{border-color:#1b4fd8;background:#eef4ff;box-shadow:inset 0 0 0 1px #1b4fd8}
+  .type-btn[aria-pressed="true"] .lab{color:#123ea8}
+
+  /* 1단계 보험사 */
+  .ins-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 8px}
+  .ins-head h3{font-size:15.5px;font-weight:800;margin:0;color:#14213a}
+  .h3-sub{font-size:12px;font-weight:600;color:#5b687c;margin-left:4px}
+  .ins-count{font-size:13px;font-weight:800;color:#1740a8;background:#e8f0ff;border-radius:999px;padding:3px 10px;white-space:nowrap}
+  .search-wrap{position:relative;margin-bottom:8px}
+  .input-search{padding-left:38px}
+  .search-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#64748b;pointer-events:none}
+  .ins-list{display:flex;flex-direction:column;gap:7px}
+  .ins-btn{
+    width:100%;min-width:0;min-height:56px;border:1.5px solid #cbd5e1;border-radius:11px;background:#fff;
+    padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;
+  }
+  .ins-btn .iname{font-size:15px;font-weight:800;color:#14213a;display:flex;align-items:center;gap:6px;min-width:0}
+  .ins-btn .tick{visibility:hidden;color:#1b4fd8;font-weight:900;flex:none}
+  .ins-btn .fax{font-size:12px;font-weight:700;color:#334155;background:#eef2f7;border-radius:8px;padding:5px 8px;white-space:nowrap;font-variant-numeric:tabular-nums;flex:none}
+  .ins-btn .fax em{font-style:normal;color:#5b687c;font-weight:600;margin-right:3px}
+  .ins-btn .fax.var{background:#fff6e5;color:#6b4400;border:1px solid #f0c36d}
+  .ins-btn .fax.var em{color:#8a5200}
+  .ins-btn[aria-pressed="true"]{border-color:#1b4fd8;background:#eef4ff;box-shadow:inset 0 0 0 1px #1b4fd8}
+  .ins-btn[aria-pressed="true"] .tick{visibility:visible}
+  .ins-btn[aria-pressed="true"] .fax{background:#fff}
+  .note-empty{color:#5b687c;font-size:13.5px;padding:10px 2px;margin:0}
+
+  /* 콜센터 1회용 팩스번호 입력 */
+  .varfax-panel{margin-top:12px;border:1.5px solid #f0c36d;background:#fffaf0;border-radius:12px;padding:12px 13px}
+  .varfax-panel h3{margin:0 0 6px;font-size:14.5px;font-weight:800;color:#6b4400}
+  .varfax-panel .vf-hint{margin:0 0 4px;font-size:12.5px;color:#6b5a33;line-height:1.5}
+  .varfax-panel .field-label{margin-top:12px}
+  .varfax-panel .field-label small{color:#6b5a33}
+
+  /* 서명 */
+  .sig-wrap{position:relative;border:2px solid #cbd5e1;border-radius:12px;background:#fff;overflow:hidden}
+  .sig-wrap.has-sig{border-color:#1b4fd8}
+  #sigCanvas{display:block;width:100%;height:auto;aspect-ratio:3/1;touch-action:none;cursor:crosshair;background:#fff}
+  .sig-ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#64748b;font-size:14px;font-weight:600;text-align:center;padding:0 12px}
+  .sig-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+  .sig-status{font-size:13px;font-weight:700;color:#5b687c}
+  .sig-status.ok{color:#0f5a34}
+
+  /* 버튼 */
+  .actions{display:flex;gap:8px;margin-top:18px}
+  .btn{
+    min-height:50px;border-radius:12px;font-weight:800;font-size:15.5px;padding:0 16px;
+    border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+    text-align:center;line-height:1.3;
+  }
+  .btn-primary{background:#1b4fd8;color:#fff;flex:1;box-shadow:0 3px 10px rgba(27,79,216,.22)}
+  .btn-primary:active{transform:translateY(1px)}
+  .btn-ghost{background:#fff;border-color:#cbd5e1;color:#1c2c44}
+  .btn-soft{background:#eef4ff;border-color:#b9cdff;color:#1740a8}
+  .btn-block{width:100%;flex:none}
+  .btn[disabled]{opacity:.5;cursor:not-allowed;box-shadow:none}
+  #btnSendFax.locked{background:#dbe3f0;color:#34445c;border-color:#c5d0e2;box-shadow:none;cursor:not-allowed}
+  .btn-small{min-height:44px;padding:0 14px;font-size:13.5px}
+
+  .step-msg{margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:13.5px;font-weight:700;line-height:1.45;background:#eaf6ef;color:#0f5a34;border:1px solid #b9dcc9}
+  .step-msg.err{background:#fdeeee;color:#8a1f1f;border-color:#eab8b8}
+  .step-msg.info{background:#eef4ff;color:#1740a8;border-color:#c7d8ff}
+
+  /* 3단계 첨부 */
+  .upload-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+  .file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .file-input:focus-visible + #filePickBtn{outline:3px solid #1b4fd8;outline-offset:2px}
+  .upload-row .btn{flex:1;min-width:140px}
+  .empty-box{border:1.5px dashed #c3cedd;border-radius:12px;padding:18px 14px;text-align:center;color:#5b687c;font-size:13.5px;margin-top:12px;line-height:1.55}
+  .file-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+  .file-item{display:flex;align-items:center;gap:10px;border:1px solid #d7dfea;border-radius:12px;padding:8px 10px;background:#fbfcfe}
+  .file-thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid #d7dfea;background:#fff;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#475569}
+  .file-meta{flex:1;min-width:0}
+  .file-name{font-size:13.5px;font-weight:700;color:#14213a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .file-sub{font-size:12px;color:#5b687c;margin-top:1px}
+  .file-remove{min-width:44px;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#8a1f1f;font-size:13px;font-weight:800;padding:0 10px;flex:none}
+
+  /* 4단계 1안 */
+  .final-head{display:flex;align-items:center;gap:8px;background:#eaf6ef;border:1px solid #b9dcc9;color:#0f5a34;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:800;margin-bottom:12px;line-height:1.4}
+  .final-head svg{flex:none}
+  .preview-stack{display:flex;flex-direction:column;gap:10px}
+  .sheet{border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;padding:14px 13px}
+  .sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+  .sheet-no{width:24px;height:24px;border-radius:50%;background:#14213a;color:#fff;font-size:12.5px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none}
+  .sheet-head strong{font-size:16px;font-weight:800;color:#0f2a52}
+  .fax-chip{margin-left:auto;font-size:12px;font-weight:700;color:#1740a8;background:#eef4ff;border:1px solid #c7d8ff;border-radius:8px;padding:4px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .sheet-title{font-size:12.5px;font-weight:800;color:#334155;letter-spacing:.4px;margin:0 0 8px}
+  .sheet dl{margin:0;display:grid;grid-template-columns:76px 1fr;gap:6px 8px;font-size:13.5px}
+  .sheet dt{color:#5b687c;font-weight:600}
+  .sheet dd{margin:0;font-weight:700;color:#14213a;min-width:0;overflow-wrap:anywhere}
+  .sheet-sig{margin-top:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;border-top:1px dashed #cbd5e1;padding-top:8px}
+  .sheet-sig .lbl{font-size:12.5px;color:#5b687c;font-weight:600;flex:none}
+  .sheet-sig img{height:50px;max-width:170px;object-fit:contain;border-bottom:1px solid #94a3b8}
+  .sheet-foot{margin:8px 0 0;font-size:12px;color:#5b687c;line-height:1.45}
+
+  .deliver-panel{margin-top:12px;border:1.5px solid #c7d8ff;background:#f5f8ff;border-radius:12px;padding:12px}
+  .deliver-panel > p:first-child{margin:0 0 8px;font-size:13.5px;font-weight:700;color:#1c2c44}
+  .deliver-btns{display:flex;gap:8px;flex-wrap:wrap}
+  .deliver-btns .btn{flex:1;min-width:130px;min-height:46px;font-size:13.5px}
+
+  .guide-box{margin-top:14px;border:1px solid #d7dfea;background:#f8fafc;border-radius:12px;padding:13px}
+  .guide-box h3{margin:0 0 8px;font-size:14.5px;font-weight:800;color:#0f2a52}
+  .guide-box ol{margin:0;padding-left:20px;font-size:13.5px;color:#334155;line-height:1.65}
+  .guide-box li{margin-bottom:2px}
+  .guide-box .fine{margin:8px 0 0;font-size:12.5px;color:#5b687c;line-height:1.55}
+  kbd{font-family:inherit;font-weight:800;background:#fff;border:1px solid #cbd5e1;border-radius:5px;padding:1px 5px;font-size:12.5px;color:#14213a}
+
+  /* 4단계 2안 */
+  .sender-box{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+  .sender-box > div{border:1px solid #d7dfea;border-radius:12px;padding:10px 12px;background:#f8fafc;min-width:0}
+  .sender-box .k{display:block;font-size:12px;font-weight:700;color:#5b687c;margin-bottom:2px}
+  .sender-box .v{display:block;font-size:16px;font-weight:800;color:#0f2a52;font-variant-numeric:tabular-nums}
+  .sender-box .e{display:block;font-size:11.5px;color:#5b687c;margin-top:2px;line-height:1.35}
+  .cost-note{margin:-4px 0 12px;padding:0 2px;font-size:12.5px;color:#4d5b70;line-height:1.5}
+  .send-list{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:7px}
+  .send-row{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid #d7dfea;border-radius:11px;padding:9px 11px;background:#fff;min-height:56px}
+  .send-main{min-width:0}
+  .send-main strong{display:block;font-size:14.5px;font-weight:800;color:#14213a}
+  .send-fax{display:block;font-size:12px;color:#5b687c;font-variant-numeric:tabular-nums;margin-top:1px}
+  .send-pill{flex:none;font-size:12.5px;font-weight:800;border-radius:10px;padding:6px 9px;line-height:1.3;text-align:center;max-width:160px;word-break:keep-all;overflow-wrap:normal}
+  .send-pill[data-status="idle"]{background:#eef1f5;color:#475569}
+  .send-pill[data-status="sending"]{background:#e8f0ff;color:#1740a8;animation:pulse 1s ease-in-out infinite}
+  .send-pill[data-status="done"]{background:#e6f4ec;color:#0f5a34}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.55}}
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important}
+    html{scroll-behavior:auto}
+  }
+
+  .consent{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;cursor:pointer;font-size:13.5px;font-weight:700;color:#14213a;line-height:1.45;margin-bottom:8px}
+  .consent input{width:22px;height:22px;margin:1px 0 0;accent-color:#1b4fd8;flex:none}
+  .consent .req{color:#8a1f1f;font-weight:800}
+  .consent-detail{margin:0 0 12px;border:1px solid #d7dfea;border-radius:10px;background:#f8fafc;font-size:12.5px;color:#334155}
+  .consent-detail summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:800;color:#1740a8;cursor:pointer;list-style:none}
+  .consent-detail summary::-webkit-details-marker{display:none}
+  .consent-detail summary::after{content:"▾";margin-left:auto}
+  .consent-detail[open] summary::after{content:"▴"}
+  .consent-detail .detail-body{padding:0 12px 12px;line-height:1.65}
+
+  /* 비교표 */
+  .compare{margin-top:20px}
+  .compare h2{font-size:18px;font-weight:800;margin:0 0 10px;color:#0f2a52}
+  .table-wrap{border:1px solid #d7dfea;border-radius:14px;overflow:hidden;background:#fff}
+  table.cmp{width:100%;border-collapse:collapse;table-layout:fixed}
+  .cmp th,.cmp td{padding:10px 9px;text-align:left;vertical-align:top;border-bottom:1px solid #e3e9f1;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;font-size:13px}
+  .cmp thead th{background:#f3f6fa;font-size:13px;font-weight:800;color:#0f2a52}
+  .cmp thead th:first-child{width:19%;color:#5b687c;font-weight:700;font-size:12.5px}
+  .cmp thead th:nth-child(2),.cmp thead th:nth-child(3){width:40.5%}
+  .cmp tbody th{font-weight:800;color:#334155;font-size:12.5px;background:#f8fafc}
+  .cmp tbody tr:last-child th,.cmp tbody tr:last-child td{border-bottom:0}
+  .cmp .big{display:block;font-weight:800;font-size:14.5px;color:#0f2a52;margin-bottom:2px}
+  .cmp .cnt1 .big{color:#0f5a34}
+  .cmp .cnt2 .big{color:#1740a8}
+  .cmp .em{display:block;font-weight:700;color:#14213a;font-size:13px}
+  .cmp .sub{display:block;color:#5b687c;font-size:12.5px;margin-top:2px}
+  @media (max-width:410px){
+    .cmp th,.cmp td{padding:9px 7px;font-size:12.5px}
+    .cmp thead th{font-size:12.5px}
+    .cmp tbody th{font-size:12px}
+    .cmp .big{font-size:13.5px}
+    .cmp .em{font-size:12.5px}
+    .cmp .sub{font-size:12px}
+  }
+
+  .foot{margin-top:18px;padding:0 4px;font-size:12px;color:#5b687c;line-height:1.65}
+  .foot p{margin:0 0 6px}
+
+  .toast{
+    position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+    transform:translateX(-50%) translateY(16px);
+    background:#14213a;color:#fff;font-size:13.5px;font-weight:700;
+    padding:11px 16px;border-radius:999px;max-width:calc(100vw - 32px);text-align:center;
+    opacity:0;pointer-events:none;transition:opacity .2s, transform .2s;z-index:50;
+    box-shadow:0 8px 24px rgba(15,42,82,.25);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 넓은 화면 */
+  @media (min-width:620px){
+    .page{max-width:740px;padding-top:20px}
+    .type-grid{grid-template-columns:repeat(3,1fr)}
+    .ins-list{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .card{padding:22px 20px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="top">
+    <div class="brand">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1b4fd8"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      간편 보험금 청구
+    </div>
+    <span class="tag">시안 체험</span>
+  </header>
+
+  <div class="banner" role="note">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="10" stroke="#8a5200" stroke-width="2"/><path d="M12 7.5v5.5" stroke="#8a5200" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.3" fill="#8a5200"/></svg>
+    <span>체험용 시안 · 실제 개인정보 저장이나 팩스 발송은 되지 않습니다.</span>
+  </div>
+
+  <div class="tabs" role="tablist" aria-label="시안 방식 선택">
+    <button type="button" class="tab" role="tab" id="tab1" data-mode="1" aria-selected="true" aria-controls="step4">
+      <span class="t">1안 · 0원 PDF 전달형</span>
+      <span class="s">서버 저장 없음 · 비용 0원</span>
+    </button>
+    <button type="button" class="tab" role="tab" id="tab2" data-mode="2" aria-selected="false" aria-controls="step4">
+      <span class="t">2안 · 원클릭 자동 팩스</span>
+      <span class="s">API 연동 · 1장당 약 50원</span>
+    </button>
+  </div>
+  <p class="mode-note" id="modeNote">1안은 고객 폰 안에서만 청구서를 조립해 이미지로 저장하고, 설계사에게 카톡·메일로 전달한 뒤 PC팩스로 0원 발송하는 방식입니다.</p>
+
+  <div class="quickfill">
+    <button type="button" class="btn-fill" id="btnFill">예시 데이터 채우기</button>
+    <span class="qf-hint">한 번 누르면 이름·연락처·계좌·서명·샘플 영수증이 채워지고 4단계로 바로 이동합니다.</span>
+  </div>
+
+  <ol class="stepper" aria-label="진행 단계">
+    <li><button type="button" data-step="1" aria-current="step"><span class="num">1</span>유형·보험사</button></li>
+    <li><button type="button" data-step="2"><span class="num">2</span>인적사항·서명</button></li>
+    <li><button type="button" data-step="3"><span class="num">3</span>서류 첨부</button></li>
+    <li><button type="button" data-step="4"><span class="num">4</span>최종 실행</button></li>
+  </ol>
+
+  <!-- 1단계 -->
+  <section class="card" id="step1" aria-labelledby="h1-title">
+    <p class="eyebrow">1단계 · 청구 유형과 보험사</p>
+    <h2 class="sec-title" id="h1-title">어떤 일로 보험금을 청구하시나요?</h2>
+    <p class="sec-sub">청구 유형을 고르고, 청구할 보험사를 여러 곳 선택하세요. 보험사별 청구 팩스번호가 함께 표시됩니다. 삼성생명·우체국보험처럼 콜센터에서 1회용 팩스번호를 발급받는 곳은 선택하면 번호 입력 칸이 나타납니다.</p>
+
+    <div class="type-grid" id="typeGrid" role="group" aria-label="청구 유형">
+      <button type="button" class="type-btn" data-type="disease" aria-pressed="true"><span class="lab">질병</span><span class="sub">아파서 진료</span></button>
+      <button type="button" class="type-btn" data-type="injury" aria-pressed="false"><span class="lab">상해</span><span class="sub">다쳐서 진료</span></button>
+      <button type="button" class="type-btn" data-type="auto" aria-pressed="false"><span class="lab">교통사고</span><span class="sub">운전자·교통 상해</span></button>
+      <button type="button" class="type-btn" data-type="dental" aria-pressed="false"><span class="lab">치아</span><span class="sub">치과 치료</span></button>
+      <button type="button" class="type-btn" data-type="liability" aria-pressed="false"><span class="lab">배상·재물</span><span class="sub">부딪힘·파손</span></button>
+      <button type="button" class="type-btn" data-type="pet" aria-pressed="false"><span class="lab">펫</span><span class="sub">반려동물 진료</span></button>
+    </div>
+
+    <div class="ins-head">
+      <h3>보험사 선택 <span class="h3-sub">여러 곳 선택 가능</span></h3>
+      <span class="ins-count" id="insCount">0곳 선택</span>
+    </div>
+    <div class="search-wrap">
+      <svg class="search-ico" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input type="search" id="insSearch" class="input input-search" placeholder="보험사 이름 검색" aria-label="보험사 이름 검색" autocomplete="off">
+    </div>
+    <div class="ins-list" id="insList"></div>
+    <div class="varfax-panel" id="varFaxPanel" hidden></div>
+
+    <p class="step-msg" id="msg1" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="next1">다음: 인적사항 입력</button>
+    </div>
+  </section>
+
+  <!-- 2단계 -->
+  <section class="card" id="step2" hidden aria-labelledby="h2-title">
+    <p class="eyebrow">2단계 · 인적사항과 자필 서명</p>
+    <h2 class="sec-title" id="h2-title">청구인 정보를 입력해 주세요</h2>
+    <p class="sec-sub">모든 정보는 지금 보는 화면 안에서만 쓰입니다. 서버로 보내거나 저장하지 않습니다.</p>
+
+    <label class="field-label" for="fName">성명</label>
+    <input class="input" id="fName" type="text" placeholder="홍길동" autocomplete="name" maxlength="20">
+
+    <label class="field-label" for="fBirth">생년월일 6자리 <small>주민등록번호 앞자리</small></label>
+    <input class="input" id="fBirth" type="text" inputmode="numeric" placeholder="870323" maxlength="6" autocomplete="off">
+    <p class="field-hint">주민등록번호 뒷자리는 받지 않습니다.</p>
+
+    <label class="field-label" for="fPhone">연락처</label>
+    <input class="input" id="fPhone" type="tel" inputmode="tel" placeholder="010-1234-5678" maxlength="13" autocomplete="tel">
+
+    <label class="field-label" for="fAccount">환급받을 계좌번호</label>
+    <input class="input" id="fAccount" type="text" inputmode="numeric" placeholder="은행명 없이 계좌번호만 입력" maxlength="20" autocomplete="off">
+
+    <div class="field-label" id="sigLabel">자필 서명</div>
+    <div class="sig-wrap" id="sigWrap">
+      <canvas id="sigCanvas" width="900" height="300" aria-label="자필 서명 패드 — 손가락으로 서명하세요"></canvas>
+      <div class="sig-ph" id="sigPh">여기에 손가락으로 서명해 주세요</div>
+    </div>
+    <div class="sig-row">
+      <span class="sig-status" id="sigStatus">아직 서명이 없습니다</span>
+      <button type="button" class="btn btn-ghost btn-small" id="btnSigClear">지우기</button>
+    </div>
+
+    <p class="step-msg" id="msg2" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="prev2">이전</button>
+      <button type="button" class="btn btn-primary" id="next2">다음: 병원 서류 첨부</button>
+    </div>
+  </section>
+
+  <!-- 3단계 -->
+  <section class="card" id="step3" hidden aria-labelledby="h3-title">
+    <p class="eyebrow">3단계 · 병원 서류 첨부</p>
+    <h2 class="sec-title" id="h3-title">진료비 영수증·진단서를 올려 주세요</h2>
+    <p class="sec-sub">사진이나 PDF를 여러 장 고를 수 있습니다. 첨부한 파일은 이 화면 안에서만 미리보기로 쓰이고 어디에도 업로드되지 않습니다.</p>
+
+    <div class="upload-row">
+      <input type="file" id="fileInput" class="file-input" accept="image/*,.pdf" multiple>
+      <label for="fileInput" class="btn btn-soft" id="filePickBtn">사진·PDF 고르기</label>
+      <button type="button" class="btn btn-ghost" id="btnSample">샘플 진료비 영수증 넣기</button>
+    </div>
+
+    <div class="empty-box" id="fileEmpty">첨부된 서류가 없습니다.<br>샘플 영수증 버튼을 누르면 바로 체험할 수 있어요.</div>
+    <ul class="file-list" id="fileList" hidden></ul>
+
+    <p class="step-msg" id="msg3" role="alert" hidden></p>
+    <div class="actions">
+      <button type="button" class="btn btn-ghost" id="prev3">이전</button>
+      <button type="button" class="btn btn-primary" id="next3">다음: 최종 실행</button>
+    </div>
+  </section>
+
+  <!-- 4단계 -->
+  <section id="step4" hidden>
+
+    <!-- 1안 -->
+    <div class="card" id="finalA" aria-labelledby="hA-title">
+      <p class="eyebrow">4단계 · 1안 0원 PDF 전달형</p>
+      <h2 class="sec-title" id="hA-title">청구서 합본을 폰에서 완성했습니다</h2>
+
+      <div class="final-head">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.4-2.9 8.2-7 10-4.1-1.8-7-5.6-7-10V6l7-3z" stroke="#0f5a34" stroke-width="2" stroke-linejoin="round"/><path d="M9 12.2l2.2 2.2L15.4 10" stroke="#0f5a34" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>내 폰 화면 안에서만 조립 (서버 전송 0%)</span>
+      </div>
+
+      <p class="sec-sub" id="sumLine" style="margin-bottom:10px">보험사 0곳 · 청구서 0장 · 첨부 서류 0건</p>
+      <div class="preview-stack" id="previewStack"></div>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary btn-block" id="btnSavePng">청구서 이미지 저장하기</button>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button type="button" class="btn btn-soft btn-block" id="btnDeliver" aria-expanded="false" aria-controls="deliverPanel">설계사 카톡/메일 전달(체험)</button>
+      </div>
+
+      <p class="step-msg" id="msgA" role="status" hidden></p>
+
+      <div class="deliver-panel" id="deliverPanel" hidden>
+        <p>어떻게 전달할까요? (체험용 — 실제 전송 없음)</p>
+        <div class="deliver-btns">
+          <button type="button" class="btn btn-soft" id="btnKakao">카카오톡으로 전달(체험)</button>
+          <button type="button" class="btn btn-soft" id="btnEmail">이메일로 전달(체험)</button>
+        </div>
+        <p class="step-msg" id="deliverStatus" role="status" hidden style="margin-top:10px"></p>
+      </div>
+
+      <div class="guide-box">
+        <h3>설계사 PC에서 복합기 PC팩스(Ctrl+P → Fax)로 0원 발송</h3>
+        <ol>
+          <li>고객이 저장한 이미지(PNG)를 카톡·메일로 담당 설계사에게 전달</li>
+          <li>설계사 PC에서 파일을 열고 <kbd>Ctrl</kbd> + <kbd>P</kbd> 누르기</li>
+          <li>프린터 목록에서 <b>복합기 이름 + Fax</b> 선택 → 보험사 팩스번호 입력 → 전송</li>
+        </ol>
+        <p class="fine">종이 출력·스캔 없이 사무실 복합기 전화선으로 바로 나가서 발송 비용 0원입니다. <kbd>Ctrl</kbd> + <kbd>P</kbd> 목록에 Fax가 안 보이면 복합기 팩스 드라이버만 한 번 설치하면 됩니다. 삼성생명·우체국보험은 콜센터에서 받은 1회용 팩스번호를 Fax 번호에 넣어 발송하고, 유효시간 안에 보내야 합니다.</p>
+      </div>
+    </div>
+
+    <!-- 2안 -->
+    <div class="card" id="finalB" hidden aria-labelledby="hB-title">
+      <p class="eyebrow">4단계 · 2안 원클릭 자동 팩스</p>
+      <h2 class="sec-title" id="hB-title">보험사 팩스로 바로 보내기</h2>
+
+      <div class="sender-box">
+        <div>
+          <span class="k">발신번호</span>
+          <span class="v">055-XXX-XXXX</span>
+          <span class="e">사무실 팩스번호 등록</span>
+        </div>
+        <div>
+          <span class="k">예상 발송비</span>
+          <span class="v" id="costTotal">0원</span>
+          <span class="e" id="costCalc">보험사 선택 필요</span>
+        </div>
+      </div>
+      <p class="cost-note" id="costNote">1장당 약 50원 · 페이지 수 기준 (예: 10장 약 500원). 보험사 1곳당 청구서 1장 + 첨부 서류 장수로 계산합니다.</p>
+
+      <ul class="send-list" id="sendList" aria-live="polite"></ul>
+
+      <label class="consent" for="consentBox">
+        <input type="checkbox" id="consentBox">
+        <span><span class="req">[필수]</span> 개인정보·민감정보 제3자(팩스사) 전송 동의</span>
+      </label>
+      <details class="consent-detail">
+        <summary>동의 내용 보기</summary>
+        <div class="detail-body">
+          <b>전송 목적</b> 선택한 보험사에 보험금 청구 팩스 발송<br>
+          <b>전송 항목</b> 성명, 생년월일(주민번호 앞자리), 연락처, 환급 계좌번호, 자필 서명, 첨부한 진료 서류<br>
+          <b>전송 받는 곳</b> 인터넷 팩스 중계 업체(예: 팝빌·바로빌)와 선택한 보험사<br>
+          <b>보유 기간</b> 팩스 전송 완료 즉시 파기 (시연용 시안에서는 아무것도 저장하지 않음)<br>
+          <span style="color:#5b687c">※ 실제 서비스에서는 암호화 전송, 접근 권한 관리, 개인정보 처리방침 고지가 함께 필요합니다.</span>
+        </div>
+      </details>
+
+      <button type="button" class="btn btn-primary btn-block" id="btnSendFax">보험사 팩스 바로 보내기</button>
+
+      <p class="step-msg" id="msgB" role="status" hidden></p>
+
+      <div class="guide-box">
+        <h3>회신·보완 팩스는 사무실 복합기로 수신</h3>
+        <p class="fine" style="margin-top:0">인터넷 팩스 업체에서 발신번호를 사무실 팩스번호(055-XXX-XXXX)로 미리 인증·등록해 두면, 보험사에는 사무실 번호로 발송되고 보험사의 회신·보완 팩스는 기존 사무실 복합기로 그대로 들어옵니다. 발송 때는 인터넷 팩스 충전금(1장당 약 50원, 페이지 수 기준 — 예: 10장 약 500원)이 차감됩니다. 삼성생명·우체국보험처럼 콜센터 발급 1회용 번호가 필요한 곳은 1단계에서 입력한 번호로 발송됩니다.</p>
+      </div>
+    </div>
+
+    <button type="button" class="btn btn-ghost btn-block" id="prev4">← 3단계 서류 첨부로 돌아가기</button>
+  </section>
+
+  <!-- 비교표 -->
+  <section class="compare" aria-labelledby="cmpTitle">
+    <h2 id="cmpTitle">1안 vs 2안 한눈에 비교</h2>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th scope="col">구분</th>
+            <th scope="col">1안 · 0원 PDF 전달형</th>
+            <th scope="col">2안 · 원클릭 자동 팩스</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">비용</th>
+            <td class="cnt1"><span class="big">0원</span><span class="sub">기존 복합기 PC팩스 사용</span></td>
+            <td class="cnt2"><span class="big">1장당 약 50원</span><span class="sub">페이지 수 기준 (예: 10장 약 500원)</span></td>
+          </tr>
+          <tr>
+            <th scope="row">개인정보 저장 책임</th>
+            <td><span class="em">없음</span><span class="sub">고객 폰 안에서만 조립, 서버 저장 0%</span></td>
+            <td><span class="em">운영자에게 책임 발생</span><span class="sub">제3자 전송 동의·암호화·파기 관리 필요</span></td>
+          </tr>
+          <tr>
+            <th scope="row">발송 방식</th>
+            <td><span class="em">고객이 저장 → 설계사에게 카톡·메일</span><span class="sub">설계사 PC에서 Ctrl+P → Fax로 발송</span></td>
+            <td><span class="em">버튼 한 번으로 바로 발송</span><span class="sub">인터넷 팩스 API 경유, 접수번호 표시</span></td>
+          </tr>
+          <tr>
+            <th scope="row">추천 상황</th>
+            <td><span class="sub">비용 없이 지금 시작하고, 기존 복합기 팩스를 그대로 쓸 때</span></td>
+            <td><span class="sub">고객이 혼자 끝까지 처리하길 바라거나 청구 건수가 많을 때</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>이 페이지는 체험용 시안입니다. 입력한 정보는 브라우저 화면 안에서만 쓰이며 서버·외부로 전송되거나 저장되지 않습니다.</p>
+    <p>표시된 보험사 팩스번호는 2026년 12월 공개 안내 기준입니다. 실제 발송 전 각 보험사 고객센터에서 최신 번호와 접수 금액 한도를 확인해 주세요.</p>
+    <p>2안을 실제로 운영할 때는 인터넷 팩스 사업자(팝빌·바로빌 등) 연동, 사무실 팩스번호 발신번호 등록, 개인정보 수집·이용 및 제3자 제공 동의, 암호화·접근 통제가 필요합니다. 2안 예상 발송비는 인터넷 팩스가 페이지(장) 수로 과금되는 기준(1장당 약 50원)으로 계산한 값이며, 실제 요금은 팩스 사업자·요금제와 장수에 따라 달라집니다.</p>
+  </footer>
+
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ------------------------------------------------------------------ */
+  /* 데이터                                                              */
+  /* ------------------------------------------------------------------ */
+  var CLAIM_TYPES = [
+    { id:'disease',   label:'질병',     sub:'아파서 진료' },
+    { id:'injury',    label:'상해',     sub:'다쳐서 진료' },
+    { id:'auto',      label:'교통사고', sub:'운전자·교통 상해' },
+    { id:'dental',    label:'치아',     sub:'치과 치료' },
+    { id:'liability', label:'배상·재물', sub:'부딪힘·파손' },
+    { id:'pet',       label:'펫',       sub:'반려동물 진료' }
+  ];
+
+  var INSURERS = [
+    { id:'samsung', name:'삼성화재',      fax:'0505-162-0872' },
+    { id:'hyundai', name:'현대해상',      fax:'0507-774-6060' },
+    { id:'db',      name:'DB손해보험',    fax:'0505-181-4862' },
+    { id:'kb',      name:'KB손해보험',    fax:'0505-136-6500' },
+    { id:'meritz',  name:'메리츠화재',    fax:'0505-021-3400' },
+    { id:'hanwha',  name:'한화손해보험',  fax:'0502-779-1004' },
+    { id:'lotte',   name:'롯데손해보험',  fax:'0507-333-9999' },
+    { id:'nh',      name:'NH농협손해보험', fax:'0505-060-7000' },
+    { id:'samsunglife', name:'삼성생명', fax:'', variableFax:true, callCenter:'1588-3114' },
+    { id:'epost',   name:'우체국보험',   fax:'', variableFax:true, callCenter:'1599-0100' }
+  ];
+
+  var COST_PER_PAGE = 50;
+
+  var state = {
+    mode: '1',
+    step: 1,
+    claimType: 'disease',
+    insurers: new Set(),
+    fields: { name:'', birth:'', phone:'', account:'' },
+    varFax: {},
+    signature: false,
+    files: [],
+    consent: false,
+    sending: false
+  };
+  var sendStatus = {};   // insurerId -> {status:'idle'|'sending'|'done', text:string}
+  var sendGen = 0;
+  var deliverGen = 0;
+  var fileSeq = 0;
+
+  function $(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function digits(s){ return String(s || '').replace(/\D/g, ''); }
+  function wait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+
+  var toastTimer = null;
+  function toast(msg){
+    var t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 3200);
+  }
+
+  function setMsg(id, text, kind){
+    var el = $(id);
+    el.textContent = text;
+    el.className = 'step-msg' + (kind === 'err' ? ' err' : kind === 'info' ? ' info' : '');
+    el.hidden = false;
+  }
+  function clearMsg(id){ var el = $(id); if(el){ el.hidden = true; el.textContent = ''; } }
+
+  function getClaimType(){ return CLAIM_TYPES.find(function(t){ return t.id === state.claimType; }) || CLAIM_TYPES[0]; }
+  function selectedInsurers(){ return INSURERS.filter(function(i){ return state.insurers.has(i.id); }); }
+  function variableFaxInsurers(){ return selectedInsurers().filter(function(i){ return i.variableFax; }); }
+  function faxOf(ins){ return ins.variableFax ? String(state.varFax[ins.id] || '').trim() : ins.fax; }
+  function faxLabel(ins){ return faxOf(ins) || '콜센터 발급 번호'; }
+  function pagesPerInsurer(){ return 1 + state.files.length; }
+  function totalPages(){ return selectedInsurers().length * pagesPerInsurer(); }
+  function estimatedCost(){ return totalPages() * COST_PER_PAGE; }
+  function formatDateKR(){
+    var d = new Date();
+    return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.';
+  }
+  function dateStamp(){
+    var d = new Date();
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate());
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 단계 이동 및 검증                                                   */
+  /* ------------------------------------------------------------------ */
+  function stepOk(step){
+    if(step === 1) return state.insurers.size > 0;
+    if(step === 2){
+      return state.fields.name.trim().length >= 2 &&
+             digits(state.fields.birth).length === 6 &&
+             digits(state.fields.phone).length >= 9 && digits(state.fields.phone).length <= 11 &&
+             digits(state.fields.account).length >= 6 &&
+             state.signature === true;
+    }
+    if(step === 3) return state.files.length > 0;
+    return true;
+  }
+
+  function validateStep(step){
+    if(step === 1){
+      if(state.insurers.size === 0){
+        setMsg('msg1', '보험사를 1곳 이상 선택해 주세요.', 'err');
+        return false;
+      }
+      var vars = variableFaxInsurers();
+      for(var i = 0; i < vars.length; i++){
+        var vin = vars[i];
+        var vd = digits(state.varFax[vin.id]).length;
+        if(vd < 9 || vd > 12){
+          setMsg('msg1', vin.name + ' 1회용 팩스번호를 입력해 주세요. 콜센터(' + vin.callCenter + ')에서 본인인증 후 받은 번호입니다.', 'err');
+          var vel = $('vf_' + vin.id);
+          if(vel){ vel.focus(); vel.scrollIntoView({ block:'center', behavior:'smooth' }); }
+          return false;
+        }
+      }
+      return true;
+    }
+    if(step === 2){
+      var f = state.fields;
+      var err = '', focusEl = null;
+      if(f.name.trim().length < 2){ err = '성명을 입력해 주세요.'; focusEl = 'fName'; }
+      else if(digits(f.birth).length !== 6){ err = '생년월일 6자리(주민번호 앞자리)를 숫자 6자리로 입력해 주세요.'; focusEl = 'fBirth'; }
+      else if(digits(f.phone).length < 9 || digits(f.phone).length > 11){ err = '연락처를 정확히 입력해 주세요. (예: 010-1234-5678)'; focusEl = 'fPhone'; }
+      else if(digits(f.account).length < 6){ err = '환급받을 계좌번호를 입력해 주세요.'; focusEl = 'fAccount'; }
+      else if(!state.signature){ err = '아래 서명 패드에 손가락으로 서명해 주세요.'; }
+      if(err){
+        setMsg('msg2', err, 'err');
+        if(focusEl){ var el = $(focusEl); if(el){ el.focus(); } } else { $('sigCanvas').scrollIntoView({block:'center', behavior:'smooth'}); }
+        return false;
+      }
+      return true;
+    }
+    if(step === 3){
+      if(state.files.length === 0){
+        setMsg('msg3', '진료비 영수증 등 서류를 1건 이상 첨부해 주세요. 샘플 영수증 버튼으로도 체험할 수 있습니다.', 'err');
+        return false;
+      }
+      return true;
+    }
+    return true;
+  }
+
+  function refreshStepper(){
+    document.querySelectorAll('.stepper button').forEach(function(b){
+      var s = Number(b.dataset.step);
+      if(s === state.step){ b.setAttribute('aria-current', 'step'); }
+      else { b.removeAttribute('aria-current'); }
+      b.classList.toggle('done', s < 4 && s !== state.step && stepOk(s));
+    });
+  }
+
+  function setStep(n){
+    state.step = n;
+    for(var i = 1; i <= 4; i++){
+      var sec = $('step' + i);
+      if(sec){ sec.hidden = (i !== n); }
+    }
+    refreshStepper();
+    if(n === 4){ renderStep4(); }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  function requestStep(target){
+    if(target === state.step) return;
+    if(target > state.step){
+      for(var s = state.step; s < target; s++){
+        if(state.step !== s) setStep(s);
+        if(!validateStep(s)) return;
+      }
+    }
+    setStep(target);
+  }
+
+  document.querySelectorAll('.stepper button').forEach(function(b){
+    b.addEventListener('click', function(){ requestStep(Number(b.dataset.step)); });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 1단계 : 청구 유형 + 보험사                                          */
+  /* ------------------------------------------------------------------ */
+  document.querySelectorAll('.type-btn').forEach(function(b){
+    b.addEventListener('click', function(){
+      state.claimType = b.dataset.type;
+      document.querySelectorAll('.type-btn').forEach(function(x){
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      clearMsg('msg1');
+      if(state.step === 4) renderStep4();
+    });
+  });
+
+  function renderInsurers(){
+    var q = ($('insSearch').value || '').trim().toLowerCase();
+    var list = $('insList');
+    list.innerHTML = '';
+    var filtered = INSURERS.filter(function(i){
+      if(!q) return true;
+      if(i.name.toLowerCase().indexOf(q) !== -1) return true;
+      if(i.fax && i.fax.indexOf(q) !== -1) return true;
+      if(i.variableFax && '1회용 가상 팩스 콜센터'.indexOf(q) !== -1) return true;
+      return false;
+    });
+    if(filtered.length === 0){
+      var p = document.createElement('p');
+      p.className = 'note-empty';
+      p.textContent = '검색 결과가 없습니다. 다른 이름으로 검색해 보세요.';
+      list.appendChild(p);
+    } else {
+      filtered.forEach(function(i){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ins-btn';
+        b.dataset.id = i.id;
+        b.setAttribute('aria-pressed', state.insurers.has(i.id) ? 'true' : 'false');
+        var faxHtml = i.variableFax
+          ? '<span class="fax var"><em>1회용</em>콜센터 발급</span>'
+          : '<span class="fax"><em>팩스</em>' + esc(i.fax) + '</span>';
+        b.innerHTML = '<span class="iname"><span class="tick" aria-hidden="true">✓</span>' + esc(i.name) + '</span>' + faxHtml;
+        b.addEventListener('click', function(){ toggleInsurer(i.id); });
+        list.appendChild(b);
+      });
+    }
+    updateInsCount();
+    renderVarFaxPanel();
+  }
+
+  function renderVarFaxPanel(){
+    var panel = $('varFaxPanel');
+    var vars = variableFaxInsurers();
+    if(vars.length === 0){
+      panel.hidden = true;
+      panel.innerHTML = '';
+      return;
+    }
+    panel.hidden = false;
+    var html = '<h3>콜센터에서 받은 1회용 팩스번호 입력</h3>' +
+      '<p class="vf-hint">삼성생명·우체국보험은 고정 팩스번호 없이, 콜센터 본인인증 후 발급되는 1회용(가상) 번호로만 접수합니다. 통화 후 받은 번호를 적어 주세요. 유효시간이 짧아 발급 직후 보내야 합니다.</p>';
+    vars.forEach(function(ins){
+      var val = state.varFax[ins.id] || '';
+      html += '<label class="field-label" for="vf_' + ins.id + '">' + esc(ins.name) + ' 1회용 팩스번호 <small>콜센터 ' + esc(ins.callCenter) + '</small></label>' +
+              '<input class="input" id="vf_' + ins.id + '" data-vf="' + ins.id + '" type="tel" inputmode="tel" placeholder="예: 0505-123-4567" maxlength="15" autocomplete="off" value="' + esc(val) + '">';
+    });
+    panel.innerHTML = html;
+    panel.querySelectorAll('[data-vf]').forEach(function(inp){
+      inp.addEventListener('input', function(){
+        state.varFax[inp.dataset.vf] = inp.value;
+        clearMsg('msg1');
+      });
+    });
+  }
+
+  function updateInsCount(){
+    $('insCount').textContent = state.insurers.size + '곳 선택';
+    if(state.step === 1){ refreshStepper(); }
+  }
+
+  function toggleInsurer(id){
+    if(state.insurers.has(id)) state.insurers.delete(id); else state.insurers.add(id);
+    var btn = document.querySelector('.ins-btn[data-id="' + id + '"]');
+    if(btn){ btn.setAttribute('aria-pressed', state.insurers.has(id) ? 'true' : 'false'); }
+    updateInsCount();
+    renderVarFaxPanel();
+    clearMsg('msg1');
+    if(state.step === 4) renderStep4();
+  }
+
+  $('insSearch').addEventListener('input', function(){
+    renderInsurers();
+  });
+
+  $('next1').addEventListener('click', function(){
+    if(validateStep(1)) setStep(2);
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 2단계 : 인적사항 + 서명                                             */
+  /* ------------------------------------------------------------------ */
+  var fieldMap = { name:'fName', birth:'fBirth', phone:'fPhone', account:'fAccount' };
+  Object.keys(fieldMap).forEach(function(k){
+    var el = $(fieldMap[k]);
+    el.addEventListener('input', function(){
+      state.fields[k] = el.value;
+      clearMsg('msg2');
+      refreshStepper();
+    });
+  });
+
+  var sigCanvas = $('sigCanvas');
+  var sigCtx = sigCanvas.getContext('2d');
+
+  function paintSigBlank(){
+    sigCtx.fillStyle = '#ffffff';
+    sigCtx.fillRect(0, 0, sigCanvas.width, sigCanvas.height);
+  }
+
+  function setSignedUI(signed){
+    state.signature = signed;
+    $('sigPh').hidden = signed;
+    $('sigWrap').classList.toggle('has-sig', signed);
+    var st = $('sigStatus');
+    st.textContent = signed ? '서명이 입력되었습니다' : '아직 서명이 없습니다';
+    st.classList.toggle('ok', signed);
+    refreshStepper();
+  }
+
+  function resetSigCanvas(){
+    paintSigBlank();
+    setSignedUI(false);
+  }
+
+  var sigDrawing = false, sigLast = null;
+  function sigPoint(e){
+    var r = sigCanvas.getBoundingClientRect();
+    return {
+      x: (e.clientX - r.left) * (sigCanvas.width / r.width),
+      y: (e.clientY - r.top) * (sigCanvas.height / r.height)
+    };
+  }
+
+  sigCanvas.addEventListener('pointerdown', function(e){
+    e.preventDefault();
+    try { sigCanvas.setPointerCapture(e.pointerId); } catch(err){}
+    sigDrawing = true;
+    sigLast = sigPoint(e);
+    sigCtx.fillStyle = '#111827';
+    sigCtx.beginPath();
+    sigCtx.arc(sigLast.x, sigLast.y, 3, 0, Math.PI * 2);
+    sigCtx.fill();
+    if(!state.signature){ setSignedUI(true); }
+    clearMsg('msg2');
+  });
+
+  sigCanvas.addEventListener('pointermove', function(e){
+    if(!sigDrawing) return;
+    e.preventDefault();
+    var p = sigPoint(e);
+    sigCtx.strokeStyle = '#111827';
+    sigCtx.lineWidth = 6;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+    sigCtx.beginPath();
+    sigCtx.moveTo(sigLast.x, sigLast.y);
+    sigCtx.lineTo(p.x, p.y);
+    sigCtx.stroke();
+    sigLast = p;
+  });
+
+  ['pointerup','pointercancel','lostpointercapture'].forEach(function(ev){
+    sigCanvas.addEventListener(ev, function(){ sigDrawing = false; sigLast = null; });
+  });
+
+  $('btnSigClear').addEventListener('click', function(){
+    resetSigCanvas();
+    clearMsg('msg2');
+  });
+
+  function drawDemoSignature(){
+    paintSigBlank();
+    var g = sigCtx;
+    g.strokeStyle = '#111827';
+    g.fillStyle = '#111827';
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+
+    function stroke(pts, w){
+      g.lineWidth = w || 7;
+      g.beginPath();
+      g.moveTo(pts[0][0], pts[0][1]);
+      for(var i = 1; i < pts.length - 1; i++){
+        var xc = (pts[i][0] + pts[i + 1][0]) / 2;
+        var yc = (pts[i][1] + pts[i + 1][1]) / 2;
+        g.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
+      }
+      var l = pts[pts.length - 1];
+      g.lineTo(l[0], l[1]);
+      g.stroke();
+    }
+    function ell(cx, cy, rx, ry, a0, a1, w){
+      g.lineWidth = w || 7;
+      g.beginPath();
+      g.ellipse(cx, cy, rx, ry, 0, a0, a1);
+      g.stroke();
+    }
+
+    // 홍
+    stroke([[152,66],[160,72],[154,79]], 6);
+    stroke([[118,100],[150,96],[184,98],[210,95]], 7);
+    ell(164, 131, 22, 19, -0.4, 5.5, 7);
+    stroke([[112,178],[160,175],[214,177]], 7);
+    ell(164, 222, 28, 22, -0.3, 5.6, 7);
+    // 길
+    stroke([[300,84],[345,79],[362,90],[354,136],[340,164]], 7);
+    stroke([[436,70],[438,130],[433,212]], 7);
+    stroke([[306,168],[384,160],[350,192],[392,198],[348,228],[402,238],[414,252]], 7);
+    // 동
+    stroke([[548,80],[524,84],[521,122],[556,124]], 7);
+    stroke([[512,170],[568,166],[628,168]], 7);
+    stroke([[572,166],[573,142]], 6);
+    ell(570, 218, 30, 23, -0.3, 5.6, 7);
+    // 마무리 밑줄
+    stroke([[250,276],[380,266],[520,274],[690,262]], 5);
+
+    setSignedUI(true);
+    clearMsg('msg2');
+  }
+
+  $('prev2').addEventListener('click', function(){ setStep(1); });
+  $('next2').addEventListener('click', function(){ if(validateStep(2)) setStep(3); });
+
+  /* ------------------------------------------------------------------ */
+  /* 3단계 : 서류 첨부                                                   */
+  /* ------------------------------------------------------------------ */
+  function fmtSize(bytes){
+    if(!bytes && bytes !== 0) return '';
+    if(bytes < 1024) return bytes + ' B';
+    if(bytes < 1024 * 1024) return Math.round(bytes / 1024) + ' KB';
+    return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+  }
+
+  function addFile(f){
+    state.files.push(f);
+    renderFileList();
+    refreshStepper();
+  }
+
+  function removeFile(id){
+    var idx = state.files.findIndex(function(f){ return f.id === id; });
+    if(idx < 0) return;
+    var f = state.files[idx];
+    if(f.url && !f.dataUrl && String(f.url).indexOf('blob:') === 0){
+      try { URL.revokeObjectURL(f.url); } catch(err){}
+    }
+    state.files.splice(idx, 1);
+    renderFileList();
+    refreshStepper();
+    clearMsg('msg3');
+  }
+
+  function renderFileList(){
+    var ul = $('fileList');
+    ul.innerHTML = '';
+    if(state.files.length === 0){
+      ul.hidden = true;
+      $('fileEmpty').hidden = false;
+      return;
+    }
+    $('fileEmpty').hidden = true;
+    ul.hidden = false;
+    state.files.forEach(function(f){
+      var li = document.createElement('li');
+      li.className = 'file-item';
+      var thumb = f.isImage
+        ? '<img class="file-thumb" src="' + esc(f.url) + '" alt="">'
+        : '<span class="file-thumb">PDF</span>';
+      li.innerHTML = thumb +
+        '<div class="file-meta"><div class="file-name">' + esc(f.name) + '</div>' +
+        '<div class="file-sub">' + (f.isSample ? '샘플 · ' : '') + esc(fmtSize(f.size)) + '</div></div>' +
+        '<button type="button" class="file-remove" data-remove="' + esc(f.id) + '" aria-label="' + esc(f.name) + ' 빼기">빼기</button>';
+      ul.appendChild(li);
+    });
+    ul.querySelectorAll('[data-remove]').forEach(function(btn){
+      btn.addEventListener('click', function(){ removeFile(btn.dataset.remove); });
+    });
+  }
+
+  $('fileInput').addEventListener('change', function(e){
+    var picked = Array.prototype.slice.call(e.target.files || []);
+    picked.forEach(function(file){
+      var isImg = (file.type || '').indexOf('image/') === 0;
+      addFile({
+        id: 'f' + (++fileSeq),
+        name: file.name || '첨부파일',
+        size: file.size,
+        type: file.type || '',
+        isImage: isImg,
+        isSample: false,
+        url: isImg ? URL.createObjectURL(file) : null
+      });
+    });
+    e.target.value = '';
+    if(picked.length){ setMsg('msg3', picked.length + '건을 첨부했습니다. (이 브라우저 안에서만 미리보기로 사용됩니다)', 'ok'); }
+  });
+
+  function makeSampleReceiptDataUrl(){
+    var c = document.createElement('canvas');
+    c.width = 640; c.height = 820;
+    var g = c.getContext('2d');
+    var FONT = '"Pretendard", "Noto Sans CJK KR", "Noto Sans KR", sans-serif';
+
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, 640, 820);
+    g.strokeStyle = '#94a3b8';
+    g.lineWidth = 2;
+    g.strokeRect(22, 22, 596, 776);
+    g.strokeStyle = '#cbd5e1';
+    g.lineWidth = 1;
+    g.strokeRect(30, 30, 580, 760);
+
+    g.textAlign = 'center';
+    g.fillStyle = '#14213a';
+    g.font = '800 30px ' + FONT;
+    g.fillText('진료비 계산서 · 영수증', 320, 86);
+    g.font = '700 22px ' + FONT;
+    g.fillText('다솔내과의원', 320, 128);
+    g.fillStyle = '#5b687c';
+    g.font = '500 14px ' + FONT;
+    g.fillText('경상남도 거창군 (예시) · 사업자번호 000-00-00000', 320, 152);
+
+    g.textAlign = 'left';
+    g.fillStyle = '#14213a';
+    g.font = '700 16px ' + FONT;
+    g.fillText('환자 성명', 60, 205);
+    g.fillText(state.fields.name || '홍길동', 150, 205);
+    g.textAlign = 'right';
+    g.fillText('진료일 2026-12-20', 580, 205);
+    g.textAlign = 'left';
+    g.fillStyle = '#5b687c';
+    g.font = '500 14px ' + FONT;
+    g.fillText('영수증번호 2026-00123', 60, 230);
+
+    g.strokeStyle = '#94a3b8';
+    g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(56, 248); g.lineTo(584, 248); g.stroke();
+
+    var rows = [
+      ['진찰료', '18,000원'],
+      ['검사료', '52,000원'],
+      ['투약료', '22,000원'],
+      ['처치료', '36,000원']
+    ];
+    g.font = '600 17px ' + FONT;
+    var ry = 288;
+    rows.forEach(function(r){
+      g.fillStyle = '#334155';
+      g.textAlign = 'left';
+      g.fillText(r[0], 70, ry);
+      g.fillStyle = '#14213a';
+      g.textAlign = 'right';
+      g.fillText(r[1], 570, ry);
+      ry += 44;
+    });
+
+    g.strokeStyle = '#94a3b8';
+    g.beginPath(); g.moveTo(56, ry - 16); g.lineTo(584, ry - 16); g.stroke();
+
+    g.fillStyle = '#f1f5f9';
+    g.fillRect(46, ry + 2, 548, 96);
+    g.fillStyle = '#14213a';
+    g.font = '800 20px ' + FONT;
+    g.textAlign = 'left';
+    g.fillText('진료비 총액', 70, ry + 40);
+    g.textAlign = 'right';
+    g.fillText('128,000원', 570, ry + 40);
+    g.font = '700 18px ' + FONT;
+    g.fillStyle = '#0f5a34';
+    g.textAlign = 'left';
+    g.fillText('본인부담금 (환급 신청액)', 70, ry + 78);
+    g.textAlign = 'right';
+    g.fillText('42,000원', 570, ry + 78);
+
+    g.save();
+    g.translate(320, 610);
+    g.rotate(-0.16);
+    g.fillStyle = 'rgba(100,116,139,0.25)';
+    g.font = '800 56px ' + FONT;
+    g.textAlign = 'center';
+    g.fillText('시안용 샘플', 0, 0);
+    g.restore();
+
+    g.fillStyle = '#5b687c';
+    g.font = '600 14px ' + FONT;
+    g.textAlign = 'center';
+    g.fillText('이 영수증은 화면 체험용으로 만든 가짜 서류입니다.', 320, 742);
+    g.fillText('실제 보험금 청구에 사용할 수 없습니다.', 320, 766);
+
+    return c.toDataURL('image/png');
+  }
+
+  function addSampleReceipt(silent){
+    var dataUrl = makeSampleReceiptDataUrl();
+    state.files = state.files.filter(function(f){ return !f.isSample; });
+    var approxBytes = Math.round(dataUrl.length * 0.75);
+    addFile({
+      id: 'f' + (++fileSeq),
+      name: '샘플_진료비_영수증.png',
+      size: approxBytes,
+      type: 'image/png',
+      isImage: true,
+      isSample: true,
+      url: dataUrl,
+      dataUrl: dataUrl
+    });
+    if(!silent){
+      setMsg('msg3', '샘플 진료비 영수증을 첨부했습니다. (시안용 가짜 영수증)', 'ok');
+    }
+  }
+
+  $('btnSample').addEventListener('click', function(){ addSampleReceipt(false); });
+
+  $('prev3').addEventListener('click', function(){ setStep(2); });
+  $('next3').addEventListener('click', function(){ if(validateStep(3)) setStep(4); });
+
+  /* ------------------------------------------------------------------ */
+  /* 4단계 공통                                                          */
+  /* ------------------------------------------------------------------ */
+  function renderStep4(){
+    renderStep4A();
+    renderStep4B();
+  }
+
+  function renderStep4A(){
+    var sel = selectedInsurers();
+    var type = getClaimType();
+    $('sumLine').textContent = '보험사 ' + sel.length + '곳 · 청구서 ' + sel.length + '장 · 첨부 서류 ' + state.files.length + '건';
+
+    var sigUrl = sigCanvas.toDataURL('image/png');
+    var docsText = state.files.length ? state.files.map(function(f){ return f.name; }).join(', ') : '없음';
+    var stack = $('previewStack');
+    stack.innerHTML = '';
+    sel.forEach(function(ins, idx){
+      var art = document.createElement('article');
+      art.className = 'sheet';
+      art.innerHTML =
+        '<div class="sheet-head">' +
+          '<span class="sheet-no">' + (idx + 1) + '</span>' +
+          '<strong>' + esc(ins.name) + '</strong>' +
+          '<span class="fax-chip">' + (ins.variableFax ? '1회용 팩스 ' : '팩스 ') + esc(faxLabel(ins)) + '</span>' +
+        '</div>' +
+        '<p class="sheet-title">보험금 청구서</p>' +
+        '<dl>' +
+          '<dt>청구 유형</dt><dd>' + esc(type.label) + ' · ' + esc(type.sub) + '</dd>' +
+          '<dt>신청인</dt><dd>' + esc(state.fields.name) + ' (' + esc(state.fields.birth) + '-*******)</dd>' +
+          '<dt>연락처</dt><dd>' + esc(state.fields.phone) + '</dd>' +
+          '<dt>환급 계좌</dt><dd>' + esc(state.fields.account) + '</dd>' +
+        '</dl>' +
+        '<div class="sheet-sig">' +
+          '<span class="lbl">자필 서명</span>' +
+          '<img src="' + sigUrl + '" alt="자필 서명">' +
+        '</div>' +
+        '<p class="sheet-foot">첨부: ' + esc(docsText) + ' · 작성일 ' + esc(formatDateKR()) + '</p>';
+      stack.appendChild(art);
+    });
+  }
+
+  function renderStep4B(){
+    var sel = selectedInsurers();
+    var n = sel.length;
+    var each = pagesPerInsurer();
+    var pages = n * each;
+    var cost = pages * COST_PER_PAGE;
+    $('costTotal').textContent = cost.toLocaleString('ko-KR') + '원';
+    $('costCalc').textContent = n > 0 ? '총 ' + pages + '장 × 50원' : '보험사 선택 필요';
+    $('costNote').textContent = n > 0
+      ? '1장당 약 50원 · 페이지 수 기준 (예: 10장 약 500원) · 보험사 ' + n + '곳 × (청구서 1장 + 첨부 ' + state.files.length + '장 = ' + each + '장) = 총 ' + pages + '장'
+      : '1장당 약 50원 · 페이지 수 기준 (예: 10장 약 500원). 보험사 1곳당 청구서 1장 + 첨부 서류 장수로 계산합니다.';
+
+    var list = $('sendList');
+    list.innerHTML = '';
+    sel.forEach(function(ins){
+      var st = sendStatus[ins.id] || { status:'idle', text:'발송 대기' };
+      var li = document.createElement('li');
+      li.className = 'send-row';
+      li.dataset.id = ins.id;
+      li.innerHTML =
+        '<div class="send-main"><strong>' + esc(ins.name) + '</strong>' +
+        '<span class="send-fax">' + (ins.variableFax ? '1회용 팩스 ' : '팩스 ') + esc(faxLabel(ins)) + ' · ' + each + '장</span></div>' +
+        '<span class="send-pill" data-status="' + esc(st.status) + '">' + esc(st.text) + '</span>';
+      list.appendChild(li);
+    });
+
+    var cb = $('consentBox');
+    cb.checked = !!state.consent;
+    cb.disabled = !!state.sending;
+    updateSendButton();
+  }
+
+  function updateSendRow(id){
+    var row = document.querySelector('.send-row[data-id="' + id + '"]');
+    if(!row) return;
+    var st = sendStatus[id] || { status:'idle', text:'발송 대기' };
+    var pill = row.querySelector('.send-pill');
+    if(pill){
+      pill.dataset.status = st.status;
+      pill.textContent = st.text;
+    }
+  }
+
+  function updateSendButton(){
+    var btn = $('btnSendFax');
+    if(state.sending){
+      btn.disabled = true;
+      btn.classList.remove('locked');
+      btn.removeAttribute('data-locked');
+      btn.textContent = '발송 중…';
+      return;
+    }
+    btn.disabled = false;
+    var sel = selectedInsurers();
+    var doneAll = sel.length > 0 && sel.every(function(i){
+      return (sendStatus[i.id] || {}).status === 'done';
+    });
+    btn.textContent = doneAll ? '발송 완료 · 다시 시연하기' : '보험사 팩스 바로 보내기';
+    if(!state.consent && !doneAll){
+      btn.classList.add('locked');
+      btn.setAttribute('data-locked', 'true');
+    } else {
+      btn.classList.remove('locked');
+      btn.removeAttribute('data-locked');
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 1안 : PNG 저장 + 전달 체험                                          */
+  /* ------------------------------------------------------------------ */
+  function loadImage(src){
+    return new Promise(function(resolve){
+      if(!src){ resolve(null); return; }
+      var im = new Image();
+      im.onload = function(){ resolve(im); };
+      im.onerror = function(){ resolve(null); };
+      im.src = src;
+    });
+  }
+
+  function roundRectPath(g, x, y, w, h, r){
+    g.beginPath();
+    g.moveTo(x + r, y);
+    g.lineTo(x + w - r, y);
+    g.quadraticCurveTo(x + w, y, x + w, y + r);
+    g.lineTo(x + w, y + h - r);
+    g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    g.lineTo(x + r, y + h);
+    g.quadraticCurveTo(x, y + h, x, y + h - r);
+    g.lineTo(x, y + r);
+    g.quadraticCurveTo(x, y, x + r, y);
+    g.closePath();
+  }
+
+  function wrapLines(g, text, x, y, maxW, lineH){
+    var words = String(text).split(' ');
+    var line = '';
+    var cy = y;
+    for(var i = 0; i < words.length; i++){
+      var test = line ? line + ' ' + words[i] : words[i];
+      if(g.measureText(test).width > maxW && line){
+        g.fillText(line, x, cy);
+        cy += lineH;
+        line = words[i];
+      } else {
+        line = test;
+      }
+    }
+    if(line){ g.fillText(line, x, cy); cy += lineH; }
+    return cy;
+  }
+
+  function truncate(s, n){
+    s = String(s || '');
+    return s.length > n ? s.slice(0, n - 1) + '…' : s;
+  }
+
+  function paintSummary(g, canvasH, sigImg, receiptImg){
+    var FONT = '"Pretendard", "Noto Sans CJK KR", "Noto Sans KR", sans-serif';
+    var W = 1080, PAD = 72, CW = W - 2 * PAD;
+    var sel = selectedInsurers();
+    var type = getClaimType();
+
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, W, canvasH || 3600);
+    g.fillStyle = '#1b4fd8';
+    g.fillRect(0, 0, W, 14);
+
+    g.textAlign = 'left';
+    var y = 76;
+    g.fillStyle = '#1740a8';
+    g.font = '800 22px ' + FONT;
+    g.fillText('간편 보험금 청구 · 체험용 시안', PAD, y + 20);
+    y += 40;
+    g.fillStyle = '#0f2a52';
+    g.font = '800 46px ' + FONT;
+    g.fillText('보험금 청구서 합본', PAD, y + 46);
+    y += 64;
+    g.fillStyle = '#5b687c';
+    g.font = '500 21px ' + FONT;
+    g.fillText('실제 보험사 제출용 문서가 아닌 화면 체험용 요약 이미지입니다.', PAD, y + 22);
+    y += 46;
+
+    g.strokeStyle = '#cbd5e1';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(PAD, y + 10); g.lineTo(PAD + CW, y + 10); g.stroke();
+    y += 38;
+
+    // 신청 정보 박스
+    var infoRows = [
+      ['청구 유형', type.label + ' (' + type.sub + ')'],
+      ['신청인', (state.fields.name || '-') + ' (' + (state.fields.birth || '-') + '-*******)'],
+      ['연락처', state.fields.phone || '-'],
+      ['환급 계좌', state.fields.account || '-'],
+      ['작성일', formatDateKR() + ' · 서버 저장 0%']
+    ];
+    var boxH = 24 + infoRows.length * 44 + 16;
+    roundRectPath(g, PAD, y, CW, boxH, 16);
+    g.fillStyle = '#f7f9fc'; g.fill();
+    g.strokeStyle = '#dde3ec'; g.lineWidth = 2; g.stroke();
+    var iy = y + 22;
+    infoRows.forEach(function(r){
+      g.fillStyle = '#5b687c';
+      g.font = '600 22px ' + FONT;
+      g.fillText(r[0], PAD + 26, iy + 24);
+      g.fillStyle = '#14213a';
+      g.font = '700 23px ' + FONT;
+      g.fillText(r[1], PAD + 190, iy + 24);
+      iy += 44;
+    });
+    y += boxH + 40;
+
+    // 보험사별 요약
+    g.fillStyle = '#0f2a52';
+    g.font = '800 28px ' + FONT;
+    g.fillText('보험사별 청구서 요약 (' + sel.length + '곳)', PAD, y + 26);
+    y += 52;
+    sel.forEach(function(ins, i){
+      var bh = 112;
+      roundRectPath(g, PAD, y, CW, bh, 14);
+      g.fillStyle = '#ffffff'; g.fill();
+      g.strokeStyle = '#cbd5e1'; g.lineWidth = 2; g.stroke();
+
+      g.fillStyle = '#14213a';
+      g.beginPath(); g.arc(PAD + 42, y + 38, 18, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#ffffff';
+      g.font = '800 20px ' + FONT;
+      g.textAlign = 'center';
+      g.fillText(String(i + 1), PAD + 42, y + 45);
+
+      g.textAlign = 'left';
+      g.fillStyle = '#0f2a52';
+      g.font = '800 28px ' + FONT;
+      g.fillText(ins.name, PAD + 76, y + 46);
+      g.fillStyle = '#5b687c';
+      g.font = '600 20px ' + FONT;
+      g.fillText('보험금 청구서 1장 · ' + type.label + (ins.variableFax ? ' · 1회용 팩스' : ''), PAD + 76, y + 82);
+
+      g.textAlign = 'right';
+      g.fillStyle = '#1740a8';
+      g.font = '800 24px ' + FONT;
+      g.fillText((ins.variableFax ? '1회용 팩스 ' : '팩스 ') + truncate(faxLabel(ins), 18), PAD + CW - 24, y + 54);
+      g.textAlign = 'left';
+
+      y += bh + 12;
+    });
+    y += 22;
+
+    // 자필 서명
+    g.fillStyle = '#0f2a52';
+    g.font = '800 27px ' + FONT;
+    g.fillText('자필 서명', PAD, y + 22);
+    y += 38;
+    if(sigImg && sigImg.width){
+      var maxW = 520, maxH = 160;
+      var sc = Math.min(maxW / sigImg.width, maxH / sigImg.height);
+      var sw = sigImg.width * sc, sh = sigImg.height * sc;
+      g.strokeStyle = '#e3e9f1';
+      g.lineWidth = 2;
+      roundRectPath(g, PAD - 8, y - 8, sw + 16, sh + 16, 10);
+      g.stroke();
+      g.drawImage(sigImg, PAD, y, sw, sh);
+      y += Math.max(sh, 150) + 26;
+    } else {
+      y += 160;
+    }
+
+    // 첨부 서류
+    g.fillStyle = '#0f2a52';
+    g.font = '800 27px ' + FONT;
+    g.fillText('첨부 서류 (' + state.files.length + '건)', PAD, y + 22);
+    y += 46;
+    var dy = y;
+    state.files.slice(0, 6).forEach(function(f){
+      g.fillStyle = '#14213a';
+      g.font = '600 21px ' + FONT;
+      g.fillText('• ' + truncate(f.name, 32), PAD, dy + 20);
+      dy += 34;
+    });
+    if(state.files.length > 6){
+      g.fillStyle = '#5b687c';
+      g.font = '600 21px ' + FONT;
+      g.fillText('외 ' + (state.files.length - 6) + '건', PAD, dy + 20);
+      dy += 34;
+    }
+    var rightEdge = y;
+    if(receiptImg && receiptImg.width){
+      var rw = 200;
+      var rh = Math.min(256, rw * receiptImg.height / receiptImg.width);
+      g.drawImage(receiptImg, PAD + CW - rw, y - 6, rw, rh);
+      g.strokeStyle = '#cbd5e1';
+      g.lineWidth = 2;
+      g.strokeRect(PAD + CW - rw, y - 6, rw, rh);
+      rightEdge = y - 6 + rh;
+    }
+    y = Math.max(dy, rightEdge) + 30;
+
+    // 안내 문구
+    g.strokeStyle = '#cbd5e1';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(PAD, y); g.lineTo(PAD + CW, y); g.stroke();
+    y += 34;
+    g.fillStyle = '#5b687c';
+    g.font = '600 19px ' + FONT;
+    g.textAlign = 'left';
+    y = wrapLines(g, '※ 본 문서는 간편 보험금 청구 체험용 시안으로 실제 보험금 청구 효력이 없습니다. 표시된 보험사 팩스번호는 2026년 12월 공개 안내 기준이며, 실제 발송 전 각 보험사 고객센터에서 최신 번호와 접수 금액 한도를 확인하세요.', PAD, y + 6, CW, 30);
+    y += 36;
+
+    if(canvasH && canvasH > 0){
+      g.strokeStyle = '#d5dbe5';
+      g.lineWidth = 2;
+      g.strokeRect(26, 26, W - 52, canvasH - 52);
+    }
+    return y;
+  }
+
+  function buildSummaryCanvas(sigImg, receiptImg){
+    var scratch = document.createElement('canvas');
+    scratch.width = 1080; scratch.height = 3600;
+    var needH = paintSummary(scratch.getContext('2d'), 0, sigImg, receiptImg);
+
+    var out = document.createElement('canvas');
+    out.width = 1080;
+    out.height = Math.ceil(needH + 60);
+    paintSummary(out.getContext('2d'), out.height, sigImg, receiptImg);
+    return out;
+  }
+
+  async function buildSummaryBlob(){
+    var sigImg = await loadImage(sigCanvas.toDataURL('image/png'));
+    var receiptImg = null;
+    var imgFile = state.files.find(function(f){ return f.isImage && f.url; });
+    if(imgFile){ receiptImg = await loadImage(imgFile.url); }
+    var c = buildSummaryCanvas(sigImg, receiptImg);
+    return await new Promise(function(resolve, reject){
+      c.toBlob(function(blob){
+        if(blob) resolve(blob);
+        else reject(new Error('이미지 생성 실패'));
+      }, 'image/png');
+    });
+  }
+
+  $('btnSavePng').addEventListener('click', async function(){
+    var btn = $('btnSavePng');
+    if(btn.disabled) return;
+    var oldText = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = '이미지 만드는 중…';
+    try {
+      var blob = await buildSummaryBlob();
+      var safeName = (state.fields.name || '고객').replace(/\s+/g, '');
+      var fname = '보험금_청구서_합본_' + safeName + '_' + dateStamp() + '.png';
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = fname;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(err){} }, 5000);
+      setMsg('msgA', '청구서 이미지(PNG)를 저장했습니다. 파일명: ' + fname + ' (' + Math.round(blob.size / 1024) + ' KB)', 'ok');
+    } catch(err){
+      setMsg('msgA', '이미지를 만들지 못했습니다. 다시 시도해 주세요.', 'err');
+    }
+    btn.disabled = false;
+    btn.textContent = oldText;
+  });
+
+  $('btnDeliver').addEventListener('click', function(){
+    var p = $('deliverPanel');
+    p.hidden = !p.hidden;
+    $('btnDeliver').setAttribute('aria-expanded', p.hidden ? 'false' : 'true');
+    if(!p.hidden){
+      if($('deliverStatus').hidden){ clearMsg('deliverStatus'); }
+      p.scrollIntoView({ block:'nearest', behavior:'smooth' });
+    }
+  });
+
+  function deliver(kind){
+    var gen = ++deliverGen;
+    var st = $('deliverStatus');
+    st.hidden = false;
+    st.className = 'step-msg info';
+    st.textContent = '전달 준비 중…';
+    $('btnKakao').disabled = true;
+    $('btnEmail').disabled = true;
+    setTimeout(function(){
+      if(gen !== deliverGen) return;
+      st.className = 'step-msg';
+      st.textContent = kind === 'kakao'
+        ? '설계사님 카카오톡으로 전달 완료 (체험용 — 실제 전송되지 않았습니다).'
+        : '설계사님 이메일로 전달 완료 (체험용 — 실제 전송되지 않았습니다).';
+      $('btnKakao').disabled = false;
+      $('btnEmail').disabled = false;
+    }, 900);
+  }
+  $('btnKakao').addEventListener('click', function(){ deliver('kakao'); });
+  $('btnEmail').addEventListener('click', function(){ deliver('email'); });
+
+  /* ------------------------------------------------------------------ */
+  /* 2안 : 순차 팩스 발송 시뮬레이션                                     */
+  /* ------------------------------------------------------------------ */
+  $('consentBox').addEventListener('change', function(){
+    state.consent = $('consentBox').checked;
+    clearMsg('msgB');
+    updateSendButton();
+  });
+
+  async function startSend(){
+    if(state.sending) return;
+    var sel = selectedInsurers();
+    if(sel.length === 0){
+      setMsg('msgB', '보험사를 먼저 선택해 주세요.', 'err');
+      return;
+    }
+    if(!state.consent){
+      setMsg('msgB', '발송하려면 아래 [필수] 개인정보·민감정보 제3자(팩스사) 전송 동의에 체크해 주세요.', 'err');
+      $('consentBox').focus();
+      return;
+    }
+
+    var sendEach = pagesPerInsurer();
+    var sendPages = sel.length * sendEach;
+    var sendCost = sendPages * COST_PER_PAGE;
+    state.sending = true;
+    var gen = ++sendGen;
+    sel.forEach(function(i){ sendStatus[i.id] = { status:'idle', text:'발송 대기' }; });
+    renderStep4B();
+    updateSendButton();
+    setMsg('msgB', '보험사 ' + sel.length + '곳에 순서대로 전송을 시작합니다…', 'info');
+
+    var seq = 0;
+    for(var k = 0; k < sel.length; k++){
+      var ins = sel[k];
+      if(gen !== sendGen) return;
+      sendStatus[ins.id] = { status:'sending', text:'전송 중…' };
+      updateSendRow(ins.id);
+      await wait(900);
+      if(gen !== sendGen) return;
+      seq += 1;
+      sendStatus[ins.id] = { status:'done', text:'접수완료 #261228-' + ('00' + seq).slice(-3) };
+      updateSendRow(ins.id);
+      await wait(350);
+    }
+    if(gen !== sendGen) return;
+
+    state.sending = false;
+    var cb = $('consentBox');
+    if(cb) cb.disabled = false;
+    updateSendButton();
+    setMsg('msgB', '총 ' + sel.length + '건 접수완료 · 총 ' + sendPages + '장 · 예상 발송비 ' + sendCost.toLocaleString('ko-KR') + '원 (1장당 약 50원). 회신·보완 팩스는 사무실 복합기(055-XXX-XXXX)로 수신됩니다.', 'ok');
+  }
+
+  $('btnSendFax').addEventListener('click', function(){ startSend(); });
+
+  $('prev4').addEventListener('click', function(){ setStep(3); });
+
+  /* ------------------------------------------------------------------ */
+  /* 1안 / 2안 탭                                                        */
+  /* ------------------------------------------------------------------ */
+  function setMode(m){
+    state.mode = m;
+    document.querySelectorAll('.tab').forEach(function(t){
+      t.setAttribute('aria-selected', t.dataset.mode === m ? 'true' : 'false');
+    });
+    $('modeNote').textContent = m === '1'
+      ? '1안은 고객 폰 안에서만 청구서를 조립해 이미지로 저장하고, 설계사에게 카톡·메일로 전달한 뒤 PC팩스로 0원 발송하는 방식입니다.'
+      : '2안은 인터넷 팩스 API로 선택한 보험사에 바로 발송하는 방식입니다. 페이지 수 기준 1장당 약 50원(예: 10장 약 500원)이 들고, 제3자(팩스사) 전송 동의가 필요합니다.';
+    $('finalA').hidden = (m !== '1');
+    $('finalB').hidden = (m !== '2');
+    if(state.step === 4){ renderStep4(); }
+  }
+  document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){ setMode(t.dataset.mode); });
+  });
+
+  /* ------------------------------------------------------------------ */
+  /* 예시 데이터 채우기                                                  */
+  /* ------------------------------------------------------------------ */
+  function fillExample(){
+    state.claimType = 'disease';
+    document.querySelectorAll('.type-btn').forEach(function(b){
+      b.setAttribute('aria-pressed', b.dataset.type === 'disease' ? 'true' : 'false');
+    });
+
+    state.insurers = new Set(['samsung','hyundai','db']);
+    $('insSearch').value = '';
+    renderInsurers();
+
+    state.fields = { name:'홍길동', birth:'870323', phone:'010-1234-5678', account:'110-123-456789' };
+    $('fName').value = '홍길동';
+    $('fBirth').value = '870323';
+    $('fPhone').value = '010-1234-5678';
+    $('fAccount').value = '110-123-456789';
+
+    drawDemoSignature();
+    addSampleReceipt(true);
+
+    clearMsg('msg1'); clearMsg('msg2'); clearMsg('msg3');
+    setStep(4);
+    toast('예시 데이터를 채웠습니다. 4단계에서 바로 체험해 보세요.');
+  }
+  $('btnFill').addEventListener('click', fillExample);
+
+  /* ------------------------------------------------------------------ */
+  /* 초기화                                                              */
+  /* ------------------------------------------------------------------ */
+  paintSigBlank();
+  renderInsurers();
+  renderFileList();
+  setMode('1');
+  refreshStepper();
+
+})();
+</script>
+</body>
+</html>
