@@ -117,6 +117,12 @@
   .form-sec{margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1}
   .form-sec-title{font-size:15.5px;font-weight:800;color:#0f2a52;margin:0 0 2px}
   .form-sec-sub{font-size:12.5px;color:#5b687c;margin:0;line-height:1.5}
+  .checkline{display:flex;align-items:flex-start;gap:10px;min-height:48px;padding:10px 12px;border:1.5px solid #cbd5e1;border-radius:12px;background:#fff;font-size:14px;font-weight:800;color:#14213a;line-height:1.45;cursor:pointer;margin-top:10px}
+  .checkline input{width:22px;height:22px;margin:1px 0 0;accent-color:#1b4fd8;flex:none}
+  .checkline.on{border-color:#1b4fd8;background:#eef4ff}
+  .subbox{margin-top:8px;padding:2px 12px 12px;border:1.5px solid #b9cdff;background:#f7faff;border-radius:12px}
+  .subbox .field-label{margin-top:12px}
+  .subbox .rrn-row #fContractorRrnBack{flex:1.15}
 
   /* 1단계 청구 유형 */
   .type-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
@@ -202,6 +208,16 @@
   .file-name{font-size:13.5px;font-weight:700;color:#14213a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .file-sub{font-size:12px;color:#5b687c;margin-top:1px}
   .file-remove{min-width:44px;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#8a1f1f;font-size:13px;font-weight:800;padding:0 10px;flex:none}
+  .doc-guide{margin:0 0 14px;border:1.5px solid #d7dfea;background:#f8fafc;border-radius:12px;padding:12px 13px}
+  .doc-guide h3{margin:0 0 7px;font-size:14.5px;font-weight:800;color:#0f2a52}
+  .doc-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  .doc-list li{display:flex;align-items:flex-start;gap:8px;font-size:13.5px;color:#334155;line-height:1.45}
+  .doc-list li .tick{flex:none;width:18px;height:18px;border-radius:50%;background:#e6f4ec;color:#0f5a34;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .doc-guide.minor-on{border-color:#f0c36d;background:#fffaf0}
+  .doc-minor{margin-top:10px;padding:10px 11px;border:1.5px solid #f0c36d;background:#fff6e5;border-radius:10px}
+  .doc-minor p{margin:0 0 6px;font-size:13px;font-weight:800;color:#8a5200;line-height:1.45}
+  .doc-minor .doc-list li{font-weight:800;color:#6b4400}
+  .doc-minor .doc-list li .tick{background:#fff;border:1px solid #f0c36d;color:#8a5200}
 
   /* 4단계 1안 */
   .final-head{display:flex;align-items:center;gap:8px;background:#eaf6ef;border:1px solid #b9dcc9;color:#0f5a34;border-radius:12px;padding:10px 12px;font-size:14px;font-weight:800;margin-bottom:12px;line-height:1.4}
@@ -446,6 +462,47 @@
     <label class="field-label" for="fAccount">환급받을 계좌번호</label>
     <input class="input" id="fAccount" type="text" inputmode="numeric" placeholder="예: 110-123-456789" maxlength="20" autocomplete="off">
 
+    <div class="form-sec" id="specialSec">
+      <h3 class="form-sec-title">가족·수익자 정보 <small style="font-weight:600;font-size:12.5px;color:#5b687c">해당할 때만 체크</small></h3>
+      <p class="form-sec-sub">성인 본인이 직접 청구하면 그대로 비워 두세요.</p>
+
+      <label class="checkline" for="chkMinor">
+        <input type="checkbox" id="chkMinor">
+        <span>미성년자(자녀) 청구 — 법정대리인 작성</span>
+      </label>
+      <div class="subbox" id="minorBox" hidden>
+        <label class="field-label" for="fLegalName">법정대리인 성명</label>
+        <input class="input" id="fLegalName" type="text" placeholder="예: 홍부모" maxlength="20" autocomplete="off">
+        <label class="field-label" for="fLegalRel">피보험자와의 관계</label>
+        <select class="input" id="fLegalRel" autocomplete="off">
+          <option value="부">부</option>
+          <option value="모">모</option>
+          <option value="기타">기타</option>
+        </select>
+        <p class="field-hint">자녀(피보험자) 대신 법정대리인이 작성·서명합니다. 법정대리인(성명)·(서명) 칸은 공식 청구서 1·5·6쪽에 찍힙니다.</p>
+      </div>
+
+      <label class="checkline" for="chkParties">
+        <input type="checkbox" id="chkParties">
+        <span>계약자 또는 수익자(계좌 예금주)가 피보험자와 다릅니다</span>
+      </label>
+      <div class="subbox" id="partiesBox" hidden>
+        <label class="field-label" for="fContractorName">계약자 성명 <small>선택</small></label>
+        <input class="input" id="fContractorName" type="text" placeholder="예: 홍계약" maxlength="20" autocomplete="off">
+        <label class="field-label" for="fContractorBirth">계약자 주민등록번호 <small>선택 — 앞 6자리 / 뒤 7자리</small></label>
+        <div class="rrn-row">
+          <input class="input" id="fContractorBirth" type="text" inputmode="numeric" placeholder="앞 6자리" maxlength="6" autocomplete="off" aria-label="계약자 주민등록번호 앞 6자리">
+          <span class="rrn-dash" aria-hidden="true">-</span>
+          <input class="input" id="fContractorRrnBack" type="text" inputmode="numeric" placeholder="뒤 7자리" maxlength="7" autocomplete="off" aria-label="계약자 주민등록번호 뒤 7자리">
+        </div>
+        <label class="field-label" for="fBenefName">수익자 성명</label>
+        <input class="input" id="fBenefName" type="text" placeholder="예: 홍수익" maxlength="20" autocomplete="off">
+        <label class="field-label" for="fHolderName">예금주 <small>선택 · 비우면 수익자 성명</small></label>
+        <input class="input" id="fHolderName" type="text" placeholder="비우면 수익자 성명 그대로" maxlength="20" autocomplete="off">
+        <p class="field-hint">수익자 성명은 공식 청구서의 보험금 수령인·보험수익자(성명)·(서명) 칸에, 예금주 칸에는 수익자 성명(또는 입력한 예금주)이 찍힙니다.</p>
+      </div>
+    </div>
+
     <div class="form-sec">
       <h3 class="form-sec-title">진료·사고 정보</h3>
       <p class="form-sec-sub">삼성화재 공식 청구서의 ‘사고사항’ 칸에 함께 찍힙니다. 비워 둔 항목은 그 칸이 빈칸으로 남습니다.</p>
@@ -467,6 +524,7 @@
     </div>
 
     <div class="field-label" id="sigLabel">자필 서명</div>
+    <p class="field-hint" id="sigModeHint" hidden style="margin:-2px 0 8px"></p>
     <div class="sig-wrap" id="sigWrap">
       <canvas id="sigCanvas" width="900" height="300" aria-label="자필 서명 패드 — 손가락으로 서명하세요"></canvas>
       <div class="sig-ph" id="sigPh">여기에 손가락으로 서명해 주세요</div>
@@ -488,6 +546,22 @@
     <p class="eyebrow">3단계 · 병원 서류 첨부</p>
     <h2 class="sec-title" id="h3-title">진료비 영수증·진단서를 올려 주세요</h2>
     <p class="sec-sub">사진이나 PDF를 여러 장 고를 수 있습니다. 첨부한 파일은 이 화면 안에서만 미리보기로 쓰이고 어디에도 업로드되지 않습니다.</p>
+
+    <div class="doc-guide" id="docGuide">
+      <h3>제출 서류 안내</h3>
+      <ul class="doc-list">
+        <li><span class="tick" aria-hidden="true">✓</span><span>진료비 영수증 · 세부내역서</span></li>
+        <li><span class="tick" aria-hidden="true">✓</span><span><b>청구인 신분증 사본</b></span></li>
+        <li><span class="tick" aria-hidden="true">✓</span><span>진단명·수술·입원 청구 시 <b>진단서 · 입퇴원확인서</b></span></li>
+      </ul>
+      <div class="doc-minor" id="docMinor" hidden>
+        <p>미성년자(법정대리인) 청구 — 아래 서류가 추가로 필수입니다</p>
+        <ul class="doc-list">
+          <li><span class="tick" aria-hidden="true">!</span><span>가족관계증명서(또는 주민등록등본)</span></li>
+          <li><span class="tick" aria-hidden="true">!</span><span>법정대리인 신분증 사본</span></li>
+        </ul>
+      </div>
+    </div>
 
     <div class="upload-row">
       <input type="file" id="fileInput" class="file-input" accept="image/*,.pdf" multiple>
@@ -528,7 +602,7 @@
           <strong>삼성화재 공식 보험금 청구서 PDF</strong>
           <span class="pdf-badge">실제 공식 양식 연동</span>
         </div>
-        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서·동의서 6쪽에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류만 뒷 페이지로 합쳐 PDF로 저장합니다. 지급절차 안내문 3쪽은 넣지 않습니다.</p>
+        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서·동의서 6쪽에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류만 뒷 페이지로 합쳐 PDF로 저장합니다. 미성년자(법정대리인)·계약자·수익자를 입력하면 법정대리인·보험계약자·보험금 수령인·예금주·보험수익자 칸(1·5·6쪽)에도 함께 찍힙니다. 지급절차 안내문 3쪽은 넣지 않습니다.</p>
         <div class="actions" style="margin-top:0">
           <button type="button" class="btn btn-primary btn-block" id="btnSavePdf">실제 삼성화재 청구서 PDF 저장하기</button>
         </div>
@@ -699,7 +773,10 @@
     step: 1,
     claimType: 'disease',
     insurers: new Set(),
-    fields: { name:'', birth:'', rrnBack:'', phone:'', bank:'', account:'', accidentDate:'', accidentPlace:'', accidentDesc:'', hospital:'', diagnosis:'' },
+    minor: false,
+    partiesDifferent: false,
+    fields: { name:'', birth:'', rrnBack:'', phone:'', bank:'', account:'', accidentDate:'', accidentPlace:'', accidentDesc:'', hospital:'', diagnosis:'',
+              legalRepName:'', legalRelation:'부', contractorName:'', contractorBirth:'', contractorRrnBack:'', beneficiaryName:'', holderName:'' },
     varFax: {},
     signature: false,
     files: [],
@@ -763,6 +840,27 @@
   function bankAccountLine(){
     return [state.fields.bank, state.fields.account].filter(function(v){ return v && String(v).trim(); }).join(' ') || '-';
   }
+  function holderDisplayName(){
+    var f = state.fields;
+    if(state.partiesDifferent){
+      var h = (f.holderName || '').trim();
+      if(h) return h;
+      var b = (f.beneficiaryName || '').trim();
+      if(b) return b;
+    }
+    return (f.name || '').trim();
+  }
+  function specialPartiesOk(){
+    var f = state.fields;
+    if(!state.partiesDifferent) return true;
+    var hasName = (f.contractorName || '').trim().length >= 2 || (f.beneficiaryName || '').trim().length >= 2;
+    var cb = digits(f.contractorBirth).length, ck = digits(f.contractorRrnBack).length;
+    var rrnOk = (cb === 0 && ck === 0) || (cb === 6 && ck === 7);
+    return hasName && rrnOk;
+  }
+  function specialMinorOk(){
+    return !state.minor || (state.fields.legalRepName || '').trim().length >= 2;
+  }
 
   /* ------------------------------------------------------------------ */
   /* 단계 이동 및 검증                                                   */
@@ -776,6 +874,7 @@
              digits(state.fields.phone).length >= 9 && digits(state.fields.phone).length <= 11 &&
              digits(state.fields.account).length >= 6 &&
              state.fields.accidentPlace.trim().length > 0 &&
+             specialMinorOk() && specialPartiesOk() &&
              state.signature === true;
     }
     if(step === 3) return state.files.length > 0;
@@ -809,8 +908,11 @@
       else if(digits(f.rrnBack).length !== 7){ err = '주민등록번호 뒷자리 7자리를 숫자로 입력해 주세요.'; focusEl = 'fBirthBack'; }
       else if(digits(f.phone).length < 9 || digits(f.phone).length > 11){ err = '연락처를 정확히 입력해 주세요. (예: 010-1234-5678)'; focusEl = 'fPhone'; }
       else if(digits(f.account).length < 6){ err = '환급받을 계좌번호를 입력해 주세요.'; focusEl = 'fAccount'; }
+      else if(state.minor && (f.legalRepName || '').trim().length < 2){ err = '미성년자(자녀) 청구는 법정대리인 성명을 입력해 주세요.'; focusEl = 'fLegalName'; }
+      else if(state.partiesDifferent && (f.contractorName || '').trim().length < 2 && (f.beneficiaryName || '').trim().length < 2){ err = '계약자 또는 수익자 성명 중 하나 이상을 입력해 주세요.'; focusEl = 'fContractorName'; }
+      else if(state.partiesDifferent && (digits(f.contractorBirth).length || digits(f.contractorRrnBack).length) && !(digits(f.contractorBirth).length === 6 && digits(f.contractorRrnBack).length === 7)){ err = '계약자 주민등록번호는 앞 6자리와 뒤 7자리를 함께 입력하거나 모두 비워 주세요.'; focusEl = digits(f.contractorBirth).length === 6 ? 'fContractorRrnBack' : 'fContractorBirth'; }
       else if(!f.accidentPlace.trim()){ err = '사고장소를 입력해 주세요. (예: 자택)'; focusEl = 'fAccPlace'; }
-      else if(!state.signature){ err = '아래 서명 패드에 손가락으로 서명해 주세요.'; }
+      else if(!state.signature){ err = state.minor ? '아래 서명 패드에 법정대리인이 손가락으로 서명해 주세요.' : '아래 서명 패드에 손가락으로 서명해 주세요.'; }
       if(err){
         setMsg('msg2', err, 'err');
         if(focusEl){ var el = $(focusEl); if(el){ el.focus(); } } else { $('sigCanvas').scrollIntoView({block:'center', behavior:'smooth'}); }
@@ -964,14 +1066,71 @@
   /* 2단계 : 인적사항 + 서명                                             */
   /* ------------------------------------------------------------------ */
   var fieldMap = { name:'fName', birth:'fBirth', rrnBack:'fBirthBack', phone:'fPhone', account:'fAccount',
-                   accidentDate:'fAccDate', accidentPlace:'fAccPlace', accidentDesc:'fAccDesc', hospital:'fHospital', diagnosis:'fDiagnosis' };
+                   accidentDate:'fAccDate', accidentPlace:'fAccPlace', accidentDesc:'fAccDesc', hospital:'fHospital', diagnosis:'fDiagnosis',
+                   legalRepName:'fLegalName', contractorName:'fContractorName', contractorBirth:'fContractorBirth',
+                   contractorRrnBack:'fContractorRrnBack', beneficiaryName:'fBenefName', holderName:'fHolderName' };
   Object.keys(fieldMap).forEach(function(k){
     var el = $(fieldMap[k]);
     el.addEventListener('input', function(){
+      if(k === 'contractorBirth' || k === 'contractorRrnBack'){
+        var d = digits(el.value);
+        var lim = k === 'contractorBirth' ? 6 : 7;
+        if(el.value !== d.slice(0, lim)) el.value = d.slice(0, lim);
+      }
       state.fields[k] = el.value;
       clearMsg('msg2');
       refreshStepper();
     });
+  });
+
+  /* 법정대리인(미성년자)·계약자/수익자 다름 토글 */
+  function syncSpecialUi(){
+    var minor = !!state.minor, diff = !!state.partiesDifferent;
+    $('minorBox').hidden = !minor;
+    $('partiesBox').hidden = !diff;
+    document.querySelectorAll('.checkline').forEach(function(l){
+      var cb = l.querySelector('input[type="checkbox"]');
+      l.classList.toggle('on', !!(cb && cb.checked));
+    });
+    $('sigLabel').textContent = minor ? '법정대리인 자필 서명' : '자필 서명';
+    $('sigPh').textContent = minor ? '법정대리인 서명을 여기에 손가락으로 서명해 주세요' : '여기에 손가락으로 서명해 주세요';
+    var hint = $('sigModeHint');
+    if(hint){
+      if(minor){ hint.hidden = false; hint.textContent = '피보험자(자녀) 대신 법정대리인이 서명합니다. 법정대리인(서명) 칸(1·5·6쪽)에도 같은 서명이 찍힙니다.'; }
+      else if(diff){ hint.hidden = false; hint.textContent = '보험수익자(성명)·(서명) 칸에도 같은 서명이 찍힙니다.'; }
+      else { hint.hidden = true; hint.textContent = ''; }
+    }
+    var st = $('sigStatus');
+    if(st){
+      st.textContent = state.signature ? (minor ? '법정대리인 서명이 입력되었습니다' : '서명이 입력되었습니다') : '아직 서명이 없습니다';
+      st.classList.toggle('ok', !!state.signature);
+    }
+    $('docGuide').classList.toggle('minor-on', minor);
+    $('docMinor').hidden = !minor;
+  }
+
+  $('chkMinor').addEventListener('change', function(){
+    state.minor = $('chkMinor').checked;
+    if(state.minor){
+      if(!$('fLegalRel').value) $('fLegalRel').value = '부';
+      state.fields.legalRelation = $('fLegalRel').value;
+    }
+    syncSpecialUi();
+    clearMsg('msg2');
+    refreshStepper();
+    if(state.minor) $('fLegalName').focus();
+  });
+  $('fLegalRel').addEventListener('change', function(){
+    state.fields.legalRelation = $('fLegalRel').value;
+    clearMsg('msg2');
+    refreshStepper();
+  });
+  $('chkParties').addEventListener('change', function(){
+    state.partiesDifferent = $('chkParties').checked;
+    syncSpecialUi();
+    clearMsg('msg2');
+    refreshStepper();
+    if(state.partiesDifferent) $('fContractorName').focus();
   });
 
   function syncBankFromUi(){
@@ -1011,9 +1170,7 @@
     state.signature = signed;
     $('sigPh').hidden = signed;
     $('sigWrap').classList.toggle('has-sig', signed);
-    var st = $('sigStatus');
-    st.textContent = signed ? '서명이 입력되었습니다' : '아직 서명이 없습니다';
-    st.classList.toggle('ok', signed);
+    syncSpecialUi();
     refreshStepper();
   }
 
@@ -1330,6 +1487,17 @@
 
     var sigUrl = sigCanvas.toDataURL('image/png');
     var docsText = state.files.length ? state.files.map(function(f){ return f.name; }).join(', ') : '없음';
+    var f = state.fields;
+    var extraRows = '';
+    if(state.minor){
+      extraRows += '<dt>법정대리인</dt><dd>' + esc(orDash(f.legalRepName)) + ' (' + esc(f.legalRelation || '부') + ')</dd>';
+    }
+    if(state.partiesDifferent){
+      extraRows += '<dt>보험계약자</dt><dd>' + esc(orDash(f.contractorName)) + '</dd>';
+      extraRows += '<dt>수익자</dt><dd>' + esc(orDash(f.beneficiaryName)) + '</dd>';
+      extraRows += '<dt>예금주</dt><dd>' + esc(holderDisplayName()) + '</dd>';
+    }
+    var sigLabelText = state.minor ? '법정대리인 자필 서명' : '자필 서명';
     var stack = $('previewStack');
     stack.innerHTML = '';
     sel.forEach(function(ins, idx){
@@ -1345,6 +1513,7 @@
         '<dl>' +
           '<dt>청구 유형</dt><dd>' + esc(type.label) + ' · ' + esc(type.sub) + '</dd>' +
           '<dt>신청인</dt><dd>' + esc(state.fields.name) + ' (' + esc(state.fields.birth) + '-*******)</dd>' +
+          extraRows +
           '<dt>연락처</dt><dd>' + esc(state.fields.phone) + '</dd>' +
           '<dt>환급 계좌</dt><dd>' + esc(bankAccountLine()) + '</dd>' +
           '<dt>사고일</dt><dd>' + esc(orDash(fmtDateDot(state.fields.accidentDate))) + '</dd>' +
@@ -1354,7 +1523,7 @@
           '<dt>진단명</dt><dd>' + esc(orDash(state.fields.diagnosis)) + '</dd>' +
         '</dl>' +
         '<div class="sheet-sig">' +
-          '<span class="lbl">자필 서명</span>' +
+          '<span class="lbl">' + sigLabelText + '</span>' +
           '<img src="' + sigUrl + '" alt="자필 서명">' +
         '</div>' +
         '<p class="sheet-foot">첨부: ' + esc(docsText) + ' · 작성일 ' + esc(formatDateKR()) + '</p>';
@@ -1516,14 +1685,24 @@
       ['청구 유형', type.label + ' (' + type.sub + ')'],
       ['신청인', (state.fields.name || '-') + ' (' + (state.fields.birth || '-') + '-*******)'],
       ['연락처', state.fields.phone || '-'],
-      ['환급 계좌', bankAccountLine()],
+      ['환급 계좌', bankAccountLine()]
+    ];
+    if(state.minor){
+      infoRows.push(['법정대리인', orDash(state.fields.legalRepName) + ' (' + (state.fields.legalRelation || '부') + ')']);
+    }
+    if(state.partiesDifferent){
+      infoRows.push(['보험계약자', orDash(state.fields.contractorName)]);
+      infoRows.push(['수익자', orDash(state.fields.beneficiaryName)]);
+      infoRows.push(['예금주', orDash(holderDisplayName())]);
+    }
+    infoRows = infoRows.concat([
       ['사고일', fmtDateDot(state.fields.accidentDate) || '-'],
       ['사고장소', orDash(state.fields.accidentPlace)],
       ['사고 경위', orDash(state.fields.accidentDesc)],
       ['병원명', orDash(state.fields.hospital)],
       ['진단명', orDash(state.fields.diagnosis)],
       ['작성일', formatDateKR() + ' · 서버 저장 0%']
-    ];
+    ]);
     function fitFill(text, x, ty, maxW, base, min, weight){
       var sz = base;
       g.font = weight + ' ' + sz + 'px ' + FONT;
@@ -1589,7 +1768,7 @@
     // 자필 서명
     g.fillStyle = '#0f2a52';
     g.font = '800 27px ' + FONT;
-    g.fillText('자필 서명', PAD, y + 22);
+    g.fillText(state.minor ? '법정대리인 자필 서명' : '자필 서명', PAD, y + 22);
     y += 38;
     if(sigImg && sigImg.width){
       var maxW = 520, maxH = 160;
@@ -1704,6 +1883,8 @@
     return hashStr(JSON.stringify([
       state.claimType, f.name, f.birth, f.rrnBack, f.phone, f.bank, f.account,
       f.accidentDate, f.accidentPlace, f.accidentDesc, f.hospital, f.diagnosis,
+      state.minor, f.legalRepName, f.legalRelation,
+      state.partiesDifferent, f.contractorName, f.contractorBirth, f.contractorRrnBack, f.beneficiaryName, f.holderName,
       state.files.map(function(x){ return [x.id, x.name, x.size]; }),
       isoToday(), hashStr(sig)
     ]));
@@ -1762,6 +1943,15 @@
         hospital: state.fields.hospital,
         diagnosis: state.fields.diagnosis,
         claimType: state.claimType,
+        minor: state.minor,
+        legalRepName: state.fields.legalRepName,
+        legalRelation: state.fields.legalRelation,
+        partiesDifferent: state.partiesDifferent,
+        contractorName: state.fields.contractorName,
+        contractorBirth: state.fields.contractorBirth,
+        contractorRrnBack: state.fields.contractorRrnBack,
+        beneficiaryName: state.fields.beneficiaryName,
+        holderName: state.fields.holderName,
         signPngBytes: sigBytes,
         signDate: isoToday(),
         attachments: state.files.map(function(f){
@@ -1775,7 +1965,7 @@
       pdfCacheState = { sig: sigKey, built: res, blob: blob, url: url };
 
       var attachPart = res.attachPages > 0 ? ' + 첨부 서류 ' + res.attachPages + '페이지' : ' · 첨부 서류 없음';
-      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서·동의서 ' + res.formPages + '페이지' + attachPart + ', 지급절차 안내문 제외). 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
+      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서·동의서 ' + res.formPages + '페이지' + attachPart + ', 지급절차 안내문 제외). 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다. 미성년자(법정대리인)·계약자·수익자를 입력하면 법정대리인·보험계약자·보험금 수령인·예금주·보험수익자 칸(1·5·6쪽)에도 함께 찍힙니다.';
       $('pdfPreviewCap').textContent = '생성된 PDF: 총 ' + res.pageCount + '페이지 · ' + res.fileName;
       var note = '첫 페이지(삼성화재 공식 보험금 청구서) 미리보기입니다.';
       if(res.attached && res.attached.length) note += ' 합쳐진 첨부: ' + res.attached.join(', ') + '.';
@@ -1789,7 +1979,7 @@
       return res;
     } catch(err){
       if(myGen !== pdfGen) return null;
-      $('officialPdfDesc').textContent = '삼성화재 공식 청구서·동의서 6쪽에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류만 뒷 페이지로 합쳐 PDF로 저장합니다. 지급절차 안내문 3쪽은 넣지 않습니다.';
+      $('officialPdfDesc').textContent = '삼성화재 공식 청구서·동의서 6쪽에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류만 뒷 페이지로 합쳐 PDF로 저장합니다. 미성년자(법정대리인)·계약자·수익자를 입력하면 법정대리인·보험계약자·보험금 수령인·예금주·보험수익자 칸(1·5·6쪽)에도 함께 찍힙니다. 지급절차 안내문 3쪽은 넣지 않습니다.';
       setMsg('msgPdf', '공식 청구서 PDF를 만들지 못했습니다. ' + (err && err.message ? err.message : '다시 시도해 주세요.'), 'err');
       btn.disabled = false;
       btn.textContent = '실제 삼성화재 청구서 PDF 저장하기';
@@ -2048,8 +2238,13 @@
     $('insSearch').value = '';
     renderInsurers();
 
+    state.minor = false;
+    state.partiesDifferent = false;
+    $('chkMinor').checked = false;
+    $('chkParties').checked = false;
     state.fields = { name:'홍길동', birth:'870323', rrnBack:'1234567', phone:'010-1234-5678', bank:'신한은행', account:'110-123-456789',
-                     accidentDate:'2026-12-26', accidentPlace:'자택', accidentDesc:'급성 인후염 통원 치료', hospital:'거창사랑병원', diagnosis:'급성 인후염' };
+                     accidentDate:'2026-12-26', accidentPlace:'자택', accidentDesc:'급성 인후염 통원 치료', hospital:'거창사랑병원', diagnosis:'급성 인후염',
+                     legalRepName:'', legalRelation:'부', contractorName:'', contractorBirth:'', contractorRrnBack:'', beneficiaryName:'', holderName:'' };
     $('fName').value = '홍길동';
     $('fBirth').value = '870323';
     $('fBirthBack').value = '1234567';
@@ -2063,6 +2258,14 @@
     $('fAccDesc').value = '급성 인후염 통원 치료';
     $('fHospital').value = '거창사랑병원';
     $('fDiagnosis').value = '급성 인후염';
+    $('fLegalName').value = '';
+    $('fLegalRel').value = '부';
+    $('fContractorName').value = '';
+    $('fContractorBirth').value = '';
+    $('fContractorRrnBack').value = '';
+    $('fBenefName').value = '';
+    $('fHolderName').value = '';
+    syncSpecialUi();
 
     drawDemoSignature();
     addSampleReceipt(true);
@@ -2079,6 +2282,7 @@
   paintSigBlank();
   renderInsurers();
   renderFileList();
+  syncSpecialUi();
   setMode('1');
   refreshStepper();
 

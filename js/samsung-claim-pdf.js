@@ -89,6 +89,12 @@
       case 'claimant_phone':
         return isDiff(S) ? (S.claimant_phone || '') : (S.phone || '');
       case 'insured_name_echo': return S.name || '';
+      case 'legal_rep_name': return S.legal_rep_name || '';
+      case 'receiver_name':
+        /* 1쪽 ‘보험금 수령인’ — 수익자가 다르면 수익자, 미성년자 청구면 법정대리인, 그 외 피보험자 */
+        if (isDiff(S)) return S.claimant || '';
+        if (S.legal_rep && S.legal_rep_name) return S.legal_rep_name;
+        return S.name || '';
       case 'claimant': return isDiff(S) ? (S.claimant || '') : (S.name || '');
       case 'acc_y': return S.acc_y || '';
       case 'acc_m': return S.acc_m || '';
@@ -156,21 +162,40 @@
     var txt = function (v) { return String(v == null ? '' : v).trim(); };
     var rrnFront = String(opts.birth || '').replace(/\D/g, '').slice(0, 6);
     var rrnBack = String(opts.rrnBack || '').replace(/\D/g, '').slice(0, 7);
+    var insuredName = txt(opts.name);
+    var minor = !!opts.minor;
+    var legalName = minor ? (txt(opts.legalRepName) || txt(opts.beneficiaryName) || insuredName) : '';
+    var relation = txt(opts.legalRelation);
+    var partiesDiff = !!opts.partiesDifferent;
+    var contractorName = txt(opts.contractorName);
+    var contractorDiff = partiesDiff && !!contractorName && contractorName !== insuredName;
+    var contractorRrn = contractorDiff
+      ? (String(opts.contractorBirth || '').replace(/\D/g, '').slice(0, 6) + String(opts.contractorRrnBack || '').replace(/\D/g, '').slice(0, 7))
+      : '';
+    var beneficiaryName = txt(opts.beneficiaryName);
+    var benefDiff = partiesDiff && !!beneficiaryName && beneficiaryName !== insuredName;
+    var holderInput = txt(opts.holderName);
+    var holderName = partiesDiff ? (holderInput || beneficiaryName || insuredName) : insuredName;
     var S = {
-      name: opts.name || '',
+      name: insuredName,
       job: '',
       rrn: rrnFront + rrnBack,
       phone: opts.phone || '',
       addr: '',
-      contractor_same: true, cname: '', crrn: '',
+      contractor_same: !contractorDiff, cname: contractorDiff ? contractorName : '', crrn: contractorRrn,
       claim_type: claimMap.hasOwnProperty(opts.claimType) ? claimMap[opts.claimType] : 'disease',
       additional: false, other_ins: false,
       acc_y: accM ? accM[1] : '', acc_m: accM ? accM[2] : '', acc_d: accM ? accM[3] : '',
       place: txt(opts.accidentPlace), hospital: txt(opts.hospital), diagnosis: txt(opts.diagnosis), desc: txt(opts.accidentDesc),
       coverages: ['실손', '입원', '진단'], med: false,
-      bank: txt(opts.bank), account: opts.account || '', holder: opts.name || '', hrrn: '',
-      sign_date: signDate, claimant_same: true, claimant: opts.name || '', claimant_rrn: '',
-      claimant_phone: opts.phone || '', legal_rep: false,
+      bank: txt(opts.bank), account: opts.account || '', holder: holderName, hrrn: '',
+      sign_date: signDate,
+      claimant_same: !benefDiff,
+      claimant: benefDiff ? beneficiaryName : insuredName,
+      claimant_rrn: '',
+      claimant_phone: opts.phone || '',
+      legal_rep: minor,
+      legal_rep_name: legalName,
       id_type: '', id_issue_date: '', id_license_no: '', id_license_serial: '',
       consent_req: true, consent_opt: true,
       agent_name: '', agent_phone: ''
@@ -204,7 +229,22 @@
     if (!S.diagnosis) blankInput.push('진단명');
     if (blankInput.length) notes.push('아직 입력하지 않아 빈칸인 항목: ' + blankInput.join('·') + '.');
     else notes.push('은행명·사고일·사고장소·사고(내원) 경위·병원명·진단명은 입력한 값대로 찍었습니다.');
-    notes.push('예금주는 신청인 성명으로 찍었습니다.');
+    if (holderName === insuredName) {
+      notes.push('예금주는 신청인 성명으로 찍었습니다.');
+    } else {
+      notes.push('예금주 칸에는 ' + holderName + ' 성명을 찍었습니다' + (partiesDiff && !holderInput ? ' (수익자 성명 연동)' : '') + '.');
+    }
+    if (minor) {
+      notes.push('법정대리인(성명)·(서명) 칸(1·5·6쪽)에는 ' + legalName + ' 성명과 서명을 찍었습니다.'
+        + (relation ? ' 피보험자와의 관계(' + relation + ')는 공식 양식에 별도 칸이 없어 PDF에는 찍지 않았습니다.' : ''));
+    }
+    if (partiesDiff) {
+      var pdNotes = [];
+      if (contractorDiff) pdNotes.push('보험계약자 칸에는 ' + contractorName + ' 성명' + (contractorRrn.length === 13 ? '과 주민등록번호' : ' (주민등록번호는 비움)') + '을 찍었습니다');
+      if (benefDiff) pdNotes.push('보험금 수령인·보험수익자(성명)·(서명) 칸에는 ' + beneficiaryName + ' 성명을 찍었습니다');
+      if (!contractorDiff && !benefDiff) pdNotes.push('계약자·수익자 성명이 피보험자와 같아 본인 청구로 찍었습니다');
+      notes.push(pdNotes.join('. ') + '.');
+    }
 
     var byPage = data.ops || {};
     for (var pkey in byPage) {
@@ -254,7 +294,8 @@
           page.drawLine({ start: { x: ax, y: ay }, end: { x: bx, y: by }, thickness: th, color: CHECK });
           page.drawLine({ start: { x: bx, y: by }, end: { x: cx2, y: cy2 }, thickness: th, color: CHECK });
         } else if (t === 'sig') {
-          var who = op.who === 'claimant' && isDiff(S) ? null : sigImg;
+          /* 자필 서명 패드는 하나 — 피보험자·법정대리인·보험수익자 서명란에 같은 서명을 찍습니다 */
+          var who = sigImg;
           if (!who) continue;
           var ratio = who.width / who.height;
           var w = op.w * sx, h = op.h * sy;
