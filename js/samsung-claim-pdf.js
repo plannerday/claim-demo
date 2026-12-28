@@ -6,7 +6,9 @@
    · 좌표: js/samsung-claim-data.js (설계사데이 js/claim-forms.js 의 samsungfire
      좌표를 그대로 추출. A4 595.276×841.89pt, 왼쪽 위 기준 → PDF 아래 기준으로 변환)
    · 폰트: assets/fonts/NanumGothic.ttf (pdf-lib + fontkit 로 임베드)
-   · 서명: Canvas 서명을 흰 배경 제거·여백 잘라내기한 PNG 를 서명란에 합성
+   · 서명: Canvas 서명을 흰 배경 제거·여백 잘라내기한 PNG 를 서명란에 합성.
+     피보험자/법정대리인 서명(signatureDataUrl)과 보험수익자 서명(beneficiarySignatureDataUrl)은
+     서로 다른 칸에 따로 찍으며, 한쪽 서명으로 다른 칸을 대신 채우지 않습니다.
    · 첨부: 3단계에서 올린 이미지(JPG/PNG)·PDF 를 뒤 페이지로 합침
    ───────────────────────────────────────────────────────────── */
 (function (global) {
@@ -154,7 +156,12 @@
     if (!data) throw new Error('삼성화재 청구서 좌표 데이터가 없습니다.');
     var fontkit = global.fontkit;
     if (!fontkit) throw new Error('fontkit(글꼴 처리)을 불러오지 못했습니다.');
-    if (!opts || !opts.signPngBytes) throw new Error('자필 서명이 없습니다.');
+    var signBytes = null;
+    if (opts) {
+      if (opts.signPngBytes && opts.signPngBytes.length) signBytes = opts.signPngBytes;
+      else if (opts.signatureDataUrl) signBytes = dataUrlToBytes(opts.signatureDataUrl);
+    }
+    if (!signBytes || !signBytes.length) throw new Error('자필 서명이 없습니다.');
 
     var claimMap = { disease: 'disease', injury: 'injury', auto: 'traffic', dental: 'disease', liability: '', pet: '' };
     var signDate = /^\d{4}-\d{2}-\d{2}$/.test(opts.signDate || '') ? opts.signDate : todayISO();
@@ -211,7 +218,15 @@
     pdf.registerFontkit(fontkit);
     var fontBytes = await getFontBytes();
     var font = await pdf.embedFont(fontBytes, { subset: false });
-    var sigImg = await pdf.embedPng(opts.signPngBytes);
+    /* 피보험자(또는 법정대리인) 서명 */
+    var sigImg = await pdf.embedPng(signBytes);
+    /* 보험수익자 서명 — 별도 패드에서 받은 서명만 보험수익자(서명) 칸에 씁니다. 없으면 그 칸은 비웁니다. */
+    var benSigImg = null;
+    if (opts.beneficiarySignatureDataUrl) {
+      benSigImg = await pdf.embedPng(dataUrlToBytes(opts.beneficiarySignatureDataUrl));
+    } else if (opts.beneficiarySignPngBytes && opts.beneficiarySignPngBytes.length) {
+      benSigImg = await pdf.embedPng(opts.beneficiarySignPngBytes);
+    }
 
     var notes = [];
     if (opts.claimType === 'dental') notes.push('치아 청구는 공식 양식의 사고유형 중 [질병]에 체크했습니다.');
@@ -244,6 +259,11 @@
       if (benefDiff) pdNotes.push('보험금 수령인·보험수익자(성명)·(서명) 칸에는 ' + beneficiaryName + ' 성명을 찍었습니다');
       if (!contractorDiff && !benefDiff) pdNotes.push('계약자·수익자 성명이 피보험자와 같아 본인 청구로 찍었습니다');
       notes.push(pdNotes.join('. ') + '.');
+    }
+    if (benefDiff) {
+      notes.push(benSigImg
+        ? '보험수익자(서명) 칸(1·5·6쪽)에는 보험수익자 자필 서명을 피보험자 서명과 따로 찍었습니다.'
+        : '보험수익자 서명이 없어 보험수익자(서명) 칸(1·5·6쪽)은 비워 두었습니다(피보험자 서명으로 대신 찍지 않음).');
     }
 
     var byPage = data.ops || {};
@@ -294,8 +314,10 @@
           page.drawLine({ start: { x: ax, y: ay }, end: { x: bx, y: by }, thickness: th, color: CHECK });
           page.drawLine({ start: { x: bx, y: by }, end: { x: cx2, y: cy2 }, thickness: th, color: CHECK });
         } else if (t === 'sig') {
-          /* 자필 서명 패드는 하나 — 피보험자·법정대리인·보험수익자 서명란에 같은 서명을 찍습니다 */
-          var who = sigImg;
+          /* 서명 칸 분리 — who:'beneficiary' 는 보험수익자 서명, 그 외(피보험자·법정대리인)는 기본 서명.
+             서로 다른 서명으로만 찍고, 한쪽 서명으로 다른 칸을 덮어쓰지 않습니다. */
+          var isBeneficiarySlot = op.who === 'beneficiary';
+          var who = isBeneficiarySlot ? benSigImg : sigImg;
           if (!who) continue;
           var ratio = who.width / who.height;
           var w = op.w * sx, h = op.h * sy;
