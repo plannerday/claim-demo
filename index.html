@@ -110,6 +110,10 @@
   select.input::-ms-expand{display:none}
   input[type="date"].input{display:block;-webkit-appearance:none;appearance:none;line-height:46px;min-width:0}
   input[type="date"].input::-webkit-calendar-picker-indicator{opacity:.65;cursor:pointer}
+  .rrn-row{display:flex;align-items:center;gap:8px}
+  .rrn-row .input{min-width:0;flex:1;font-variant-numeric:tabular-nums}
+  .rrn-row #fBirthBack{flex:1.15}
+  .rrn-dash{flex:none;font-size:18px;font-weight:800;color:#5b687c}
   .form-sec{margin-top:20px;padding-top:16px;border-top:1px dashed #cbd5e1}
   .form-sec-title{font-size:15.5px;font-weight:800;color:#0f2a52;margin:0 0 2px}
   .form-sec-sub{font-size:12.5px;color:#5b687c;margin:0;line-height:1.5}
@@ -346,7 +350,7 @@
       <span class="s">API 연동 · 1장당 약 50원</span>
     </button>
   </div>
-  <p class="mode-note" id="modeNote">1안은 고객 폰 안에서만 청구서를 조립해 이미지로 저장하고, 설계사에게 카톡·메일로 전달한 뒤 PC팩스로 0원 발송하는 방식입니다.</p>
+  <p class="mode-note" id="modeNote">1안은 고객 폰 안에서만 청구서를 조립해 PDF·이미지로 저장하거나 카카오톡·공유 시트로 설계사에게 바로 전달한 뒤 PC팩스로 0원 발송하는 방식입니다.</p>
 
   <div class="quickfill">
     <button type="button" class="btn-fill" id="btnFill">예시 데이터 채우기</button>
@@ -401,9 +405,13 @@
     <label class="field-label" for="fName">성명</label>
     <input class="input" id="fName" type="text" placeholder="홍길동" autocomplete="name" maxlength="20">
 
-    <label class="field-label" for="fBirth">생년월일 6자리 <small>주민등록번호 앞자리</small></label>
-    <input class="input" id="fBirth" type="text" inputmode="numeric" placeholder="870323" maxlength="6" autocomplete="off">
-    <p class="field-hint">주민등록번호 뒷자리는 받지 않습니다.</p>
+    <label class="field-label" for="fBirth">주민등록번호</label>
+    <div class="rrn-row">
+      <input class="input" id="fBirth" type="text" inputmode="numeric" placeholder="앞 6자리" maxlength="6" autocomplete="off" aria-label="주민등록번호 앞 6자리">
+      <span class="rrn-dash" aria-hidden="true">-</span>
+      <input class="input" id="fBirthBack" type="text" inputmode="numeric" placeholder="뒤 7자리" maxlength="7" autocomplete="off" aria-label="주민등록번호 뒤 7자리">
+    </div>
+    <p class="field-hint">뒤 7자리는 삼성화재 공식 청구서 PDF에만 그대로 찍히고, 요약 카드·이미지에서는 가려집니다.</p>
 
     <label class="field-label" for="fPhone">연락처</label>
     <input class="input" id="fPhone" type="tel" inputmode="tel" placeholder="010-1234-5678" maxlength="13" autocomplete="tel">
@@ -444,6 +452,9 @@
 
       <label class="field-label" for="fAccDate">사고일(발병일)</label>
       <input class="input" id="fAccDate" type="date" autocomplete="off">
+
+      <label class="field-label" for="fAccPlace">사고장소</label>
+      <input class="input" id="fAccPlace" type="text" placeholder="예: 자택" maxlength="30" autocomplete="off">
 
       <label class="field-label" for="fAccDesc">사고(내원) 경위</label>
       <input class="input" id="fAccDesc" type="text" placeholder="예: 급성 인후염 통원 치료" maxlength="50" autocomplete="off">
@@ -517,7 +528,7 @@
           <strong>삼성화재 공식 보험금 청구서 PDF</strong>
           <span class="pdf-badge">실제 공식 양식 연동</span>
         </div>
-        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서 양식에 입력한 인적사항·은행·계좌·사고일·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.</p>
+        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서 양식에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.</p>
         <div class="actions" style="margin-top:0">
           <button type="button" class="btn btn-primary btn-block" id="btnSavePdf">실제 삼성화재 청구서 PDF 저장하기</button>
         </div>
@@ -532,25 +543,17 @@
       <div class="actions">
         <button type="button" class="btn btn-primary btn-block" id="btnSavePng">청구서 이미지 저장하기</button>
       </div>
-      <div class="actions" style="margin-top:8px">
-        <button type="button" class="btn btn-soft btn-block" id="btnDeliver" aria-expanded="false" aria-controls="deliverPanel">설계사 카톡/메일 전달(체험)</button>
-      </div>
-
       <p class="step-msg" id="msgA" role="status" hidden></p>
 
-      <div class="deliver-panel" id="deliverPanel" hidden>
-        <p>어떻게 전달할까요? (체험용 — 실제 전송 없음)</p>
-        <div class="deliver-btns">
-          <button type="button" class="btn btn-soft" id="btnKakao">카카오톡으로 전달(체험)</button>
-          <button type="button" class="btn btn-soft" id="btnEmail">이메일로 전달(체험)</button>
-        </div>
-        <p class="step-msg" id="deliverStatus" role="status" hidden style="margin-top:10px"></p>
+      <div class="actions" style="margin-top:8px">
+        <button type="button" class="btn btn-primary btn-block" id="btnDeliver">카톡·공유로 PDF 보내기</button>
       </div>
+      <p class="step-msg" id="deliverStatus" role="status" hidden></p>
 
       <div class="guide-box">
         <h3>설계사 PC에서 복합기 PC팩스(Ctrl+P → Fax)로 0원 발송</h3>
         <ol>
-          <li>고객이 저장한 이미지(PNG)를 카톡·메일로 담당 설계사에게 전달</li>
+          <li>고객이 [카톡·공유로 PDF 보내기]로 청구서 PDF(삼성화재) 또는 요약 이미지를 카카오톡·공유 시트에서 담당 설계사에게 전달</li>
           <li>설계사 PC에서 파일을 열고 <kbd>Ctrl</kbd> + <kbd>P</kbd> 누르기</li>
           <li>프린터 목록에서 <b>복합기 이름 + Fax</b> 선택 → 보험사 팩스번호 입력 → 전송</li>
         </ol>
@@ -587,7 +590,7 @@
         <summary>동의 내용 보기</summary>
         <div class="detail-body">
           <b>전송 목적</b> 선택한 보험사에 보험금 청구 팩스 발송<br>
-          <b>전송 항목</b> 성명, 생년월일(주민번호 앞자리), 연락처, 환급 계좌번호, 자필 서명, 첨부한 진료 서류<br>
+          <b>전송 항목</b> 성명, 주민등록번호, 연락처, 환급 계좌번호, 사고 정보, 자필 서명, 첨부한 진료 서류<br>
           <b>전송 받는 곳</b> 인터넷 팩스 중계 업체(예: 팝빌·바로빌)와 선택한 보험사<br>
           <b>보유 기간</b> 팩스 전송 완료 즉시 파기 (시연용 시안에서는 아무것도 저장하지 않음)<br>
           <span style="color:#5b687c">※ 실제 서비스에서는 암호화 전송, 접근 권한 관리, 개인정보 처리방침 고지가 함께 필요합니다.</span>
@@ -632,7 +635,7 @@
           </tr>
           <tr>
             <th scope="row">발송 방식</th>
-            <td><span class="em">고객이 저장 → 설계사에게 카톡·메일</span><span class="sub">설계사 PC에서 Ctrl+P → Fax로 발송</span></td>
+            <td><span class="em">고객이 저장·공유 → 설계사에게 카톡·메일</span><span class="sub">설계사 PC에서 Ctrl+P → Fax로 발송</span></td>
             <td><span class="em">버튼 한 번으로 바로 발송</span><span class="sub">인터넷 팩스 API 경유, 접수번호 표시</span></td>
           </tr>
           <tr>
@@ -696,7 +699,7 @@
     step: 1,
     claimType: 'disease',
     insurers: new Set(),
-    fields: { name:'', birth:'', phone:'', bank:'', account:'', accidentDate:'', accidentDesc:'', hospital:'', diagnosis:'' },
+    fields: { name:'', birth:'', rrnBack:'', phone:'', bank:'', account:'', accidentDate:'', accidentPlace:'', accidentDesc:'', hospital:'', diagnosis:'' },
     varFax: {},
     signature: false,
     files: [],
@@ -705,7 +708,7 @@
   };
   var sendStatus = {};   // insurerId -> {status:'idle'|'sending'|'done', text:string}
   var sendGen = 0;
-  var deliverGen = 0;
+  var shareBusy = false;
   var fileSeq = 0;
 
   function $(id){ return document.getElementById(id); }
@@ -769,8 +772,10 @@
     if(step === 2){
       return state.fields.name.trim().length >= 2 &&
              digits(state.fields.birth).length === 6 &&
+             digits(state.fields.rrnBack).length === 7 &&
              digits(state.fields.phone).length >= 9 && digits(state.fields.phone).length <= 11 &&
              digits(state.fields.account).length >= 6 &&
+             state.fields.accidentPlace.trim().length > 0 &&
              state.signature === true;
     }
     if(step === 3) return state.files.length > 0;
@@ -800,9 +805,11 @@
       var f = state.fields;
       var err = '', focusEl = null;
       if(f.name.trim().length < 2){ err = '성명을 입력해 주세요.'; focusEl = 'fName'; }
-      else if(digits(f.birth).length !== 6){ err = '생년월일 6자리(주민번호 앞자리)를 숫자 6자리로 입력해 주세요.'; focusEl = 'fBirth'; }
+      else if(digits(f.birth).length !== 6){ err = '주민등록번호 앞 6자리를 숫자 6자리로 입력해 주세요.'; focusEl = 'fBirth'; }
+      else if(digits(f.rrnBack).length !== 7){ err = '주민등록번호 뒷자리 7자리를 숫자로 입력해 주세요.'; focusEl = 'fBirthBack'; }
       else if(digits(f.phone).length < 9 || digits(f.phone).length > 11){ err = '연락처를 정확히 입력해 주세요. (예: 010-1234-5678)'; focusEl = 'fPhone'; }
       else if(digits(f.account).length < 6){ err = '환급받을 계좌번호를 입력해 주세요.'; focusEl = 'fAccount'; }
+      else if(!f.accidentPlace.trim()){ err = '사고장소를 입력해 주세요. (예: 자택)'; focusEl = 'fAccPlace'; }
       else if(!state.signature){ err = '아래 서명 패드에 손가락으로 서명해 주세요.'; }
       if(err){
         setMsg('msg2', err, 'err');
@@ -956,8 +963,8 @@
   /* ------------------------------------------------------------------ */
   /* 2단계 : 인적사항 + 서명                                             */
   /* ------------------------------------------------------------------ */
-  var fieldMap = { name:'fName', birth:'fBirth', phone:'fPhone', account:'fAccount',
-                   accidentDate:'fAccDate', accidentDesc:'fAccDesc', hospital:'fHospital', diagnosis:'fDiagnosis' };
+  var fieldMap = { name:'fName', birth:'fBirth', rrnBack:'fBirthBack', phone:'fPhone', account:'fAccount',
+                   accidentDate:'fAccDate', accidentPlace:'fAccPlace', accidentDesc:'fAccDesc', hospital:'fHospital', diagnosis:'fDiagnosis' };
   Object.keys(fieldMap).forEach(function(k){
     var el = $(fieldMap[k]);
     el.addEventListener('input', function(){
@@ -1341,6 +1348,7 @@
           '<dt>연락처</dt><dd>' + esc(state.fields.phone) + '</dd>' +
           '<dt>환급 계좌</dt><dd>' + esc(bankAccountLine()) + '</dd>' +
           '<dt>사고일</dt><dd>' + esc(orDash(fmtDateDot(state.fields.accidentDate))) + '</dd>' +
+          '<dt>사고장소</dt><dd>' + esc(orDash(state.fields.accidentPlace)) + '</dd>' +
           '<dt>사고 경위</dt><dd>' + esc(orDash(state.fields.accidentDesc)) + '</dd>' +
           '<dt>병원명</dt><dd>' + esc(orDash(state.fields.hospital)) + '</dd>' +
           '<dt>진단명</dt><dd>' + esc(orDash(state.fields.diagnosis)) + '</dd>' +
@@ -1510,6 +1518,7 @@
       ['연락처', state.fields.phone || '-'],
       ['환급 계좌', bankAccountLine()],
       ['사고일', fmtDateDot(state.fields.accidentDate) || '-'],
+      ['사고장소', orDash(state.fields.accidentPlace)],
       ['사고 경위', orDash(state.fields.accidentDesc)],
       ['병원명', orDash(state.fields.hospital)],
       ['진단명', orDash(state.fields.diagnosis)],
@@ -1693,8 +1702,8 @@
     var sig = '';
     try { sig = sigCanvas.toDataURL('image/png'); } catch(e) { sig = ''; }
     return hashStr(JSON.stringify([
-      state.claimType, f.name, f.birth, f.phone, f.bank, f.account,
-      f.accidentDate, f.accidentDesc, f.hospital, f.diagnosis,
+      state.claimType, f.name, f.birth, f.rrnBack, f.phone, f.bank, f.account,
+      f.accidentDate, f.accidentPlace, f.accidentDesc, f.hospital, f.diagnosis,
       state.files.map(function(x){ return [x.id, x.name, x.size]; }),
       isoToday(), hashStr(sig)
     ]));
@@ -1743,10 +1752,12 @@
       var res = await window.SamsungClaimPDF.build({
         name: state.fields.name,
         birth: state.fields.birth,
+        rrnBack: state.fields.rrnBack,
         phone: state.fields.phone,
         bank: state.fields.bank,
         account: state.fields.account,
         accidentDate: state.fields.accidentDate,
+        accidentPlace: state.fields.accidentPlace,
         accidentDesc: state.fields.accidentDesc,
         hospital: state.fields.hospital,
         diagnosis: state.fields.diagnosis,
@@ -1764,7 +1775,7 @@
       pdfCacheState = { sig: sigKey, built: res, blob: blob, url: url };
 
       var attachPart = res.attachPages > 0 ? ' + 첨부 서류 ' + res.attachPages + '페이지' : ' · 첨부 서류 없음';
-      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서 ' + res.formPages + '페이지' + attachPart + '). 입력한 인적사항·은행·계좌·사고일·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
+      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서 ' + res.formPages + '페이지' + attachPart + '). 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
       $('pdfPreviewCap').textContent = '생성된 PDF: 총 ' + res.pageCount + '페이지 · ' + res.fileName;
       var note = '첫 페이지(삼성화재 공식 보험금 청구서) 미리보기입니다.';
       if(res.attached && res.attached.length) note += ' 합쳐진 첨부: ' + res.attached.join(', ') + '.';
@@ -1778,7 +1789,7 @@
       return res;
     } catch(err){
       if(myGen !== pdfGen) return null;
-      $('officialPdfDesc').textContent = '삼성화재 공식 청구서 양식에 입력한 인적사항·은행·계좌·사고일·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.';
+      $('officialPdfDesc').textContent = '삼성화재 공식 청구서 양식에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.';
       setMsg('msgPdf', '공식 청구서 PDF를 만들지 못했습니다. ' + (err && err.message ? err.message : '다시 시도해 주세요.'), 'err');
       btn.disabled = false;
       btn.textContent = '실제 삼성화재 청구서 PDF 저장하기';
@@ -1789,6 +1800,10 @@
   function syncOfficialPdfUi(sel){
     var hasSam = state.insurers.has('samsung');
     var hasOther = sel.some(function(i){ return i.id !== 'samsung'; });
+    if(!shareBusy){
+      $('btnDeliver').textContent = hasSam ? '카톡·공유로 PDF 보내기' : '카톡·공유로 요약 이미지 보내기';
+      clearMsg('deliverStatus');
+    }
     $('officialPdfBox').hidden = !hasSam;
     $('mixPdfNote').hidden = !hasOther;
     if(!hasSam){
@@ -1845,36 +1860,103 @@
     btn.textContent = oldText;
   });
 
-  $('btnDeliver').addEventListener('click', function(){
-    var p = $('deliverPanel');
-    p.hidden = !p.hidden;
-    $('btnDeliver').setAttribute('aria-expanded', p.hidden ? 'false' : 'true');
-    if(!p.hidden){
-      if($('deliverStatus').hidden){ clearMsg('deliverStatus'); }
-      p.scrollIntoView({ block:'nearest', behavior:'smooth' });
+  function downloadBlob(blob, fileName){
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function(){ try { URL.revokeObjectURL(url); } catch(e){} }, 5000);
+  }
+
+  function canShareFile(file){
+    try {
+      return typeof navigator.share === 'function' &&
+             typeof navigator.canShare === 'function' &&
+             navigator.canShare({ files: [file] });
+    } catch(e){
+      return false;
+    }
+  }
+
+  function isShareAbort(err){
+    return !!err && (err.name === 'AbortError' || /cancel/i.test(String(err.message || '')));
+  }
+
+  async function buildSharePayload(){
+    if(state.insurers.has('samsung')){
+      var sigKey = pdfStateSignature();
+      var res = (pdfCacheState.built && pdfCacheState.sig === sigKey)
+        ? pdfCacheState.built
+        : await prepareOfficialPdf(true);
+      if(!res || !pdfCacheState.blob || pdfCacheState.sig !== sigKey){
+        throw new Error('삼성화재 공식 청구서 PDF를 만들지 못했습니다.');
+      }
+      return {
+        file: new File([pdfCacheState.blob], res.fileName, { type: 'application/pdf' }),
+        typeName: 'PDF',
+        title: '보험금 청구서',
+        text: '삼성화재 보험금 청구서 PDF 파일입니다.'
+      };
+    }
+
+    var blob = await buildSummaryBlob();
+    var safeName = (state.fields.name || '고객').replace(/\s+/g, '');
+    var fname = '보험금_청구서_합본_' + safeName + '_' + dateStamp() + '.png';
+    return {
+      file: new File([blob], fname, { type: 'image/png' }),
+      typeName: '요약 이미지',
+      title: '보험금 청구서 요약',
+      text: '보험금 청구서 요약 이미지입니다.'
+    };
+  }
+
+  $('btnDeliver').addEventListener('click', async function(){
+    if(shareBusy) return;
+    shareBusy = true;
+    var btn = $('btnDeliver');
+    var isPdf = state.insurers.has('samsung');
+    btn.disabled = true;
+    btn.textContent = isPdf ? '공유할 PDF 준비 중…' : '공유할 이미지 준비 중…';
+    clearMsg('deliverStatus');
+
+    try {
+      var payload = await buildSharePayload();
+      btn.textContent = isPdf ? '카톡·공유로 PDF 보내기' : '카톡·공유로 요약 이미지 보내기';
+
+      if(canShareFile(payload.file)){
+        try {
+          await navigator.share({ title: payload.title, text: payload.text, files: [payload.file] });
+          setMsg('deliverStatus', '공유 시트에서 ' + payload.typeName + ' 전달을 마쳤습니다. 파일명: ' + payload.file.name, 'ok');
+          toast(payload.typeName + ' 공유를 마쳤습니다');
+        } catch(err){
+          if(isShareAbort(err)){
+            setMsg('deliverStatus', '공유를 취소했습니다.', 'info');
+          } else if(err && err.name === 'NotAllowedError'){
+            downloadBlob(payload.file, payload.file.name);
+            setMsg('deliverStatus', '공유 시트를 바로 열지 못해 ' + payload.typeName + ' 파일을 내려받았습니다. [카톡·공유로 ' + (isPdf ? 'PDF' : '요약 이미지') + ' 보내기]를 한 번 더 누르면 공유 시트가 열립니다.', 'info');
+          } else {
+            setMsg('deliverStatus', '공유를 시작하지 못했습니다. 잠시 후 다시 시도해 주세요.', 'err');
+          }
+        }
+      } else {
+        downloadBlob(payload.file, payload.file.name);
+        var guide = isPdf
+          ? '이 브라우저에서는 바로 공유가 지원되지 않아 PDF 파일을 먼저 내려받았습니다. 카카오톡 대화방에 내려받은 파일을 올려 보내주세요.'
+          : '이 브라우저에서는 바로 공유가 지원되지 않아 요약 이미지 파일을 먼저 내려받았습니다. 카카오톡 대화방에 내려받은 파일을 올려 보내주세요.';
+        setMsg('deliverStatus', guide, 'info');
+        toast((isPdf ? 'PDF' : '요약 이미지') + ' 파일을 내려받았습니다');
+      }
+    } catch(err){
+      setMsg('deliverStatus', '공유할 ' + (isPdf ? 'PDF' : '요약 이미지') + '를 준비하지 못했습니다. ' + (err && err.message ? err.message : '다시 시도해 주세요.'), 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = state.insurers.has('samsung') ? '카톡·공유로 PDF 보내기' : '카톡·공유로 요약 이미지 보내기';
+      shareBusy = false;
     }
   });
-
-  function deliver(kind){
-    var gen = ++deliverGen;
-    var st = $('deliverStatus');
-    st.hidden = false;
-    st.className = 'step-msg info';
-    st.textContent = '전달 준비 중…';
-    $('btnKakao').disabled = true;
-    $('btnEmail').disabled = true;
-    setTimeout(function(){
-      if(gen !== deliverGen) return;
-      st.className = 'step-msg';
-      st.textContent = kind === 'kakao'
-        ? '설계사님 카카오톡으로 전달 완료 (체험용 — 실제 전송되지 않았습니다).'
-        : '설계사님 이메일로 전달 완료 (체험용 — 실제 전송되지 않았습니다).';
-      $('btnKakao').disabled = false;
-      $('btnEmail').disabled = false;
-    }, 900);
-  }
-  $('btnKakao').addEventListener('click', function(){ deliver('kakao'); });
-  $('btnEmail').addEventListener('click', function(){ deliver('email'); });
 
   /* ------------------------------------------------------------------ */
   /* 2안 : 순차 팩스 발송 시뮬레이션                                     */
@@ -1943,7 +2025,7 @@
       t.setAttribute('aria-selected', t.dataset.mode === m ? 'true' : 'false');
     });
     $('modeNote').textContent = m === '1'
-      ? '1안은 고객 폰 안에서만 청구서를 조립해 이미지로 저장하고, 설계사에게 카톡·메일로 전달한 뒤 PC팩스로 0원 발송하는 방식입니다.'
+      ? '1안은 고객 폰 안에서만 청구서를 조립해 PDF·이미지로 저장하거나 카카오톡·공유 시트로 설계사에게 바로 전달한 뒤 PC팩스로 0원 발송하는 방식입니다.'
       : '2안은 인터넷 팩스 API로 선택한 보험사에 바로 발송하는 방식입니다. 페이지 수 기준 1장당 약 50원(예: 10장 약 500원)이 들고, 제3자(팩스사) 전송 동의가 필요합니다.';
     $('finalA').hidden = (m !== '1');
     $('finalB').hidden = (m !== '2');
@@ -1966,16 +2048,18 @@
     $('insSearch').value = '';
     renderInsurers();
 
-    state.fields = { name:'홍길동', birth:'870323', phone:'010-1234-5678', bank:'신한은행', account:'110-123-456789',
-                     accidentDate:'2026-12-26', accidentDesc:'급성 인후염 통원 치료', hospital:'거창사랑병원', diagnosis:'급성 인후염' };
+    state.fields = { name:'홍길동', birth:'870323', rrnBack:'1234567', phone:'010-1234-5678', bank:'신한은행', account:'110-123-456789',
+                     accidentDate:'2026-12-26', accidentPlace:'자택', accidentDesc:'급성 인후염 통원 치료', hospital:'거창사랑병원', diagnosis:'급성 인후염' };
     $('fName').value = '홍길동';
     $('fBirth').value = '870323';
+    $('fBirthBack').value = '1234567';
     $('fPhone').value = '010-1234-5678';
     $('fBank').value = '신한은행';
     $('fBankCustom').value = '';
     $('fBankCustom').hidden = true;
     $('fAccount').value = '110-123-456789';
     $('fAccDate').value = '2026-12-26';
+    $('fAccPlace').value = '자택';
     $('fAccDesc').value = '급성 인후염 통원 치료';
     $('fHospital').value = '거창사랑병원';
     $('fDiagnosis').value = '급성 인후염';
