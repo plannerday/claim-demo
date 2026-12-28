@@ -1,8 +1,8 @@
 /* ─────────────────────────────────────────────────────────────
    삼성화재 공식 보험금 청구서 PDF 생성기 (브라우저 안에서만 조립 · 서버 전송 0)
 
-   · 양식: assets/forms/samsungfire.pdf (삼성화재 공식 PDF 9페이지 —
-     청구서·동의서 6페이지 + 지급절차 안내·FAQ 3페이지)
+   · 양식: assets/forms/samsungfire.pdf (삼성화재 공식 PDF 9페이지 중
+     청구서·동의서 6페이지만 사용 — 지급절차 안내·FAQ 3페이지는 제외)
    · 좌표: js/samsung-claim-data.js (설계사데이 js/claim-forms.js 의 samsungfire
      좌표를 그대로 추출. A4 595.276×841.89pt, 왼쪽 위 기준 → PDF 아래 기준으로 변환)
    · 폰트: assets/fonts/NanumGothic.ttf (pdf-lib + fontkit 로 임베드)
@@ -178,6 +178,11 @@
 
     var tpl = await getTemplate();
     var pdf = await PDFDocument.load(tpl);
+    /* 원본 뒤쪽의 지급절차 안내·FAQ 3페이지는 청구서가 아니므로 합본에서 제외합니다. */
+    var keepFormPages = data.formPages || 6;
+    for (var dropPage = pdf.getPageCount() - 1; dropPage >= keepFormPages; dropPage--) {
+      pdf.removePage(dropPage);
+    }
     pdf.registerFontkit(fontkit);
     var fontBytes = await getFontBytes();
     var font = await pdf.embedFont(fontBytes, { subset: false });
@@ -205,6 +210,7 @@
     for (var pkey in byPage) {
       if (!Object.prototype.hasOwnProperty.call(byPage, pkey)) continue;
       var pno = parseInt(pkey, 10);
+      if (pno < 0 || pno >= pdf.getPageCount()) continue;
       var page = pdf.getPage(pno);
       var W = page.getWidth(), H = page.getHeight();
       var sx = W / A4W, sy = H / A4H;

@@ -528,7 +528,7 @@
           <strong>삼성화재 공식 보험금 청구서 PDF</strong>
           <span class="pdf-badge">실제 공식 양식 연동</span>
         </div>
-        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서 양식에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.</p>
+        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서·동의서 6쪽에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류만 뒷 페이지로 합쳐 PDF로 저장합니다. 지급절차 안내문 3쪽은 넣지 않습니다.</p>
         <div class="actions" style="margin-top:0">
           <button type="button" class="btn btn-primary btn-block" id="btnSavePdf">실제 삼성화재 청구서 PDF 저장하기</button>
         </div>
@@ -1775,7 +1775,7 @@
       pdfCacheState = { sig: sigKey, built: res, blob: blob, url: url };
 
       var attachPart = res.attachPages > 0 ? ' + 첨부 서류 ' + res.attachPages + '페이지' : ' · 첨부 서류 없음';
-      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서 ' + res.formPages + '페이지' + attachPart + '). 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
+      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서·동의서 ' + res.formPages + '페이지' + attachPart + ', 지급절차 안내문 제외). 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
       $('pdfPreviewCap').textContent = '생성된 PDF: 총 ' + res.pageCount + '페이지 · ' + res.fileName;
       var note = '첫 페이지(삼성화재 공식 보험금 청구서) 미리보기입니다.';
       if(res.attached && res.attached.length) note += ' 합쳐진 첨부: ' + res.attached.join(', ') + '.';
@@ -1789,7 +1789,7 @@
       return res;
     } catch(err){
       if(myGen !== pdfGen) return null;
-      $('officialPdfDesc').textContent = '삼성화재 공식 청구서 양식에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.';
+      $('officialPdfDesc').textContent = '삼성화재 공식 청구서·동의서 6쪽에 입력한 인적사항·주민등록번호·은행·계좌·사고일·사고장소·사고 경위·병원명·진단명·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류만 뒷 페이지로 합쳐 PDF로 저장합니다. 지급절차 안내문 3쪽은 넣지 않습니다.';
       setMsg('msgPdf', '공식 청구서 PDF를 만들지 못했습니다. ' + (err && err.message ? err.message : '다시 시도해 주세요.'), 'err');
       btn.disabled = false;
       btn.textContent = '실제 삼성화재 청구서 PDF 저장하기';
