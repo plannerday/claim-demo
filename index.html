@@ -206,6 +206,18 @@
   .sheet-sig img{height:50px;max-width:170px;object-fit:contain;border-bottom:1px solid #94a3b8}
   .sheet-foot{margin:8px 0 0;font-size:12px;color:#5b687c;line-height:1.45}
 
+  /* 삼성화재 공식 청구서 PDF */
+  .mix-note{margin:12px 0 0;padding:10px 12px;border-radius:10px;background:#fff6e5;border:1px solid #f0c36d;color:#6b4400;font-size:13px;font-weight:700;line-height:1.5}
+  .pdf-official{margin-top:14px;border:1.5px solid #b9cdff;background:#f5f8ff;border-radius:14px;padding:14px 13px}
+  .pdf-official-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .pdf-official-head strong{font-size:15.5px;font-weight:800;color:#0f2a52}
+  .pdf-badge{font-size:11.5px;font-weight:800;color:#0f5a34;background:#e6f4ec;border:1px solid #b9dcc9;border-radius:999px;padding:3px 8px;white-space:nowrap}
+  .pdf-official-desc{margin:0 0 10px;font-size:13px;color:#334155;line-height:1.55}
+  .pdf-preview{margin-top:12px;border:1px solid #d7dfea;border-radius:12px;background:#fff;padding:10px}
+  .pdf-preview-cap{font-size:12.5px;font-weight:800;color:#1740a8;margin-bottom:8px;line-height:1.45;overflow-wrap:anywhere}
+  .pdf-preview canvas{display:block;width:100%;height:auto;border:1px solid #dbe3ee;border-radius:8px;background:#fff}
+  .pdf-preview-note{margin:8px 0 0;font-size:12px;color:#5b687c;line-height:1.5}
+
   .deliver-panel{margin-top:12px;border:1.5px solid #c7d8ff;background:#f5f8ff;border-radius:12px;padding:12px}
   .deliver-panel > p:first-child{margin:0 0 8px;font-size:13.5px;font-weight:700;color:#1c2c44}
   .deliver-btns{display:flex;gap:8px;flex-wrap:wrap}
@@ -443,6 +455,25 @@
       <p class="sec-sub" id="sumLine" style="margin-bottom:10px">보험사 0곳 · 청구서 0장 · 첨부 서류 0건</p>
       <div class="preview-stack" id="previewStack"></div>
 
+      <p class="mix-note" id="mixPdfNote" hidden>현재 실제 공식 PDF 양식은 삼성화재만 연동되어 있으며, 다른 보험사는 체험용 요약으로 표시됩니다.</p>
+
+      <div class="pdf-official" id="officialPdfBox" hidden>
+        <div class="pdf-official-head">
+          <strong>삼성화재 공식 보험금 청구서 PDF</strong>
+          <span class="pdf-badge">실제 공식 양식 연동</span>
+        </div>
+        <p class="pdf-official-desc" id="officialPdfDesc">삼성화재 공식 청구서 양식에 입력한 인적사항·계좌·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.</p>
+        <div class="actions" style="margin-top:0">
+          <button type="button" class="btn btn-primary btn-block" id="btnSavePdf">실제 삼성화재 청구서 PDF 저장하기</button>
+        </div>
+        <p class="step-msg" id="msgPdf" role="status" hidden></p>
+        <div class="pdf-preview" id="pdfPreview" hidden>
+          <div class="pdf-preview-cap" id="pdfPreviewCap"></div>
+          <canvas id="pdfPreviewCanvas" aria-label="삼성화재 청구서 PDF 1페이지 미리보기"></canvas>
+          <p class="pdf-preview-note" id="pdfPreviewNote"></p>
+        </div>
+      </div>
+
       <div class="actions">
         <button type="button" class="btn btn-primary btn-block" id="btnSavePng">청구서 이미지 저장하기</button>
       </div>
@@ -468,7 +499,7 @@
           <li>설계사 PC에서 파일을 열고 <kbd>Ctrl</kbd> + <kbd>P</kbd> 누르기</li>
           <li>프린터 목록에서 <b>복합기 이름 + Fax</b> 선택 → 보험사 팩스번호 입력 → 전송</li>
         </ol>
-        <p class="fine">종이 출력·스캔 없이 사무실 복합기 전화선으로 바로 나가서 발송 비용 0원입니다. <kbd>Ctrl</kbd> + <kbd>P</kbd> 목록에 Fax가 안 보이면 복합기 팩스 드라이버만 한 번 설치하면 됩니다. 삼성생명·우체국보험은 콜센터에서 받은 1회용 팩스번호를 Fax 번호에 넣어 발송하고, 유효시간 안에 보내야 합니다.</p>
+        <p class="fine">종이 출력·스캔 없이 사무실 복합기 전화선으로 바로 나가서 발송 비용 0원입니다. <kbd>Ctrl</kbd> + <kbd>P</kbd> 목록에 Fax가 안 보이면 복합기 팩스 드라이버만 한 번 설치하면 됩니다. 삼성생명·우체국보험은 콜센터에서 받은 1회용 팩스번호를 Fax 번호에 넣어 발송하고, 유효시간 안에 보내야 합니다. 삼성화재를 고른 경우에는 위 [실제 삼성화재 청구서 PDF 저장하기]로 공식 청구서·자필 서명·첨부 서류가 합쳐진 PDF를 그대로 저장할 수 있습니다.</p>
       </div>
     </div>
 
@@ -569,6 +600,11 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="vendor/fontkit.umd.js"></script>
+<script src="vendor/pdf.min.js"></script>
+<script src="js/samsung-claim-data.js"></script>
+<script src="js/samsung-claim-pdf.js"></script>
 <script>
 (function(){
   'use strict';
@@ -1055,7 +1091,8 @@
         type: file.type || '',
         isImage: isImg,
         isSample: false,
-        url: isImg ? URL.createObjectURL(file) : null
+        url: isImg ? URL.createObjectURL(file) : null,
+        rawFile: file
       });
     });
     e.target.value = '';
@@ -1207,7 +1244,7 @@
           '<strong>' + esc(ins.name) + '</strong>' +
           '<span class="fax-chip">' + (ins.variableFax ? '1회용 팩스 ' : '팩스 ') + esc(faxLabel(ins)) + '</span>' +
         '</div>' +
-        '<p class="sheet-title">보험금 청구서</p>' +
+        '<p class="sheet-title">보험금 청구서' + (ins.id === 'samsung' ? ' · 실제 공식 PDF 양식 연동' : '') + '</p>' +
         '<dl>' +
           '<dt>청구 유형</dt><dd>' + esc(type.label) + ' · ' + esc(type.sub) + '</dd>' +
           '<dt>신청인</dt><dd>' + esc(state.fields.name) + ' (' + esc(state.fields.birth) + '-*******)</dd>' +
@@ -1221,6 +1258,7 @@
         '<p class="sheet-foot">첨부: ' + esc(docsText) + ' · 작성일 ' + esc(formatDateKR()) + '</p>';
       stack.appendChild(art);
     });
+    syncOfficialPdfUi(sel);
   }
 
   function renderStep4B(){
@@ -1524,6 +1562,148 @@
       }, 'image/png');
     });
   }
+
+  /* ------------------------------------------------------------------ */
+  /* 삼성화재 공식 청구서 PDF (공식 양식 + 자필 서명 + 첨부 합본)        */
+  /* ------------------------------------------------------------------ */
+  var pdfGen = 0;
+  var pdfCacheState = { sig: '', built: null, blob: null, url: '' };
+
+  function isoToday(){
+    var d = new Date();
+    function p(n){ return n < 10 ? '0' + n : '' + n; }
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  }
+  function hashStr(s){
+    s = String(s || '');
+    var h = 5381;
+    for(var i = 0; i < s.length; i += 5){ h = ((h << 5) + h) ^ s.charCodeAt(i); }
+    return (h >>> 0).toString(36) + ':' + s.length;
+  }
+  function pdfStateSignature(){
+    var f = state.fields;
+    var sig = '';
+    try { sig = sigCanvas.toDataURL('image/png'); } catch(e) { sig = ''; }
+    return hashStr(JSON.stringify([
+      state.claimType, f.name, f.birth, f.phone, f.account,
+      state.files.map(function(x){ return [x.id, x.name, x.size]; }),
+      isoToday(), hashStr(sig)
+    ]));
+  }
+
+  function renderOfficialPdfPreview(bytes){
+    var wrap = $('pdfPreview');
+    wrap.hidden = false;
+    try {
+      if(!window.pdfjsLib) return;
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
+      var task = window.pdfjsLib.getDocument({ data: bytes.slice(0), cMapUrl: 'vendor/cmaps/', cMapPacked: true });
+      task.promise.then(function(doc){
+        return doc.getPage(1).then(function(page){
+          var base = page.getViewport({ scale: 1 });
+          var parent = $('pdfPreviewCanvas').parentElement;
+          var cssW = Math.max(220, Math.min(360, (parent && parent.clientWidth ? parent.clientWidth - 22 : 320)));
+          var dpr = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+          var vp = page.getViewport({ scale: (cssW * dpr) / base.width });
+          var c = $('pdfPreviewCanvas');
+          c.width = Math.round(vp.width);
+          c.height = Math.round(vp.height);
+          return page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise.then(function(){
+            try { doc.destroy(); } catch(e) {}
+          });
+        });
+      }).catch(function(){
+        /* 미리보기 렌더가 안 되면 요약 문구만 남깁니다 */
+      });
+    } catch(e) {}
+  }
+
+  async function prepareOfficialPdf(force){
+    if(!state.insurers.has('samsung')) return null;
+    if(!window.SamsungClaimPDF) return null;
+    var sigKey = pdfStateSignature();
+    if(!force && pdfCacheState.built && pdfCacheState.sig === sigKey) return pdfCacheState.built;
+    var myGen = ++pdfGen;
+    var btn = $('btnSavePdf');
+    btn.disabled = true;
+    btn.textContent = 'PDF 만드는 중…';
+    setMsg('msgPdf', '삼성화재 공식 청구서 PDF를 만드는 중…', 'info');
+    try {
+      var sigBytes = await window.SamsungClaimPDF.trimmedSignaturePng(sigCanvas);
+      if(!sigBytes) throw new Error('자필 서명을 읽지 못했습니다. 2단계에서 다시 서명해 주세요.');
+      var res = await window.SamsungClaimPDF.build({
+        name: state.fields.name,
+        birth: state.fields.birth,
+        phone: state.fields.phone,
+        account: state.fields.account,
+        claimType: state.claimType,
+        signPngBytes: sigBytes,
+        signDate: isoToday(),
+        attachments: state.files.map(function(f){
+          return { name: f.name, type: f.type, rawFile: f.rawFile, url: f.url, dataUrl: f.dataUrl };
+        })
+      });
+      if(myGen !== pdfGen) return null;
+      var blob = new Blob([res.bytes], { type: 'application/pdf' });
+      if(pdfCacheState.url){ try { URL.revokeObjectURL(pdfCacheState.url); } catch(e) {} }
+      var url = URL.createObjectURL(blob);
+      pdfCacheState = { sig: sigKey, built: res, blob: blob, url: url };
+
+      var attachPart = res.attachPages > 0 ? ' + 첨부 서류 ' + res.attachPages + '페이지' : ' · 첨부 서류 없음';
+      $('officialPdfDesc').textContent = '총 ' + res.pageCount + '페이지로 저장됩니다 (삼성화재 공식 청구서 ' + res.formPages + '페이지' + attachPart + '). 입력한 인적사항·계좌·청구유형·체크 항목과 자필 서명이 공식 양식의 해당 칸에 찍히고, 첨부 서류는 뒤 페이지로 합쳐집니다.';
+      $('pdfPreviewCap').textContent = '생성된 PDF: 총 ' + res.pageCount + '페이지 · ' + res.fileName;
+      var note = '첫 페이지(삼성화재 공식 보험금 청구서) 미리보기입니다.';
+      if(res.attached && res.attached.length) note += ' 합쳐진 첨부: ' + res.attached.join(', ') + '.';
+      if(res.skipped && res.skipped.length) note += ' 합치지 못한 파일: ' + res.skipped.join(', ') + '.';
+      if(res.notes && res.notes.length) note += ' ' + res.notes.join(' ');
+      $('pdfPreviewNote').textContent = note;
+      setMsg('msgPdf', 'PDF 준비 완료 · 총 ' + res.pageCount + '페이지 (' + res.fileName + '). [실제 삼성화재 청구서 PDF 저장하기]를 누르면 내 폰에 내려받습니다.', 'info');
+      renderOfficialPdfPreview(res.bytes);
+      btn.disabled = false;
+      btn.textContent = '실제 삼성화재 청구서 PDF 저장하기';
+      return res;
+    } catch(err){
+      if(myGen !== pdfGen) return null;
+      $('officialPdfDesc').textContent = '삼성화재 공식 청구서 양식에 입력한 인적사항·계좌·청구유형·체크 항목과 자필 서명을 찍고, 3단계에서 첨부한 서류를 뒷 페이지로 합쳐 PDF로 저장합니다.';
+      setMsg('msgPdf', '공식 청구서 PDF를 만들지 못했습니다. ' + (err && err.message ? err.message : '다시 시도해 주세요.'), 'err');
+      btn.disabled = false;
+      btn.textContent = '실제 삼성화재 청구서 PDF 저장하기';
+      return null;
+    }
+  }
+
+  function syncOfficialPdfUi(sel){
+    var hasSam = state.insurers.has('samsung');
+    var hasOther = sel.some(function(i){ return i.id !== 'samsung'; });
+    $('officialPdfBox').hidden = !hasSam;
+    $('mixPdfNote').hidden = !hasOther;
+    if(!hasSam){
+      pdfGen++;
+      if(pdfCacheState.url){ try { URL.revokeObjectURL(pdfCacheState.url); } catch(e) {} }
+      pdfCacheState = { sig: '', built: null, blob: null, url: '' };
+      $('pdfPreview').hidden = true;
+      $('btnSavePdf').disabled = false;
+      $('btnSavePdf').textContent = '실제 삼성화재 청구서 PDF 저장하기';
+      clearMsg('msgPdf');
+      return;
+    }
+    prepareOfficialPdf(false);
+  }
+
+  $('btnSavePdf').addEventListener('click', async function(){
+    if(!state.insurers.has('samsung')) return;
+    var sigKey = pdfStateSignature();
+    var res = (pdfCacheState.built && pdfCacheState.sig === sigKey) ? pdfCacheState.built : await prepareOfficialPdf(true);
+    if(!res || !pdfCacheState.url) return;
+    var a = document.createElement('a');
+    a.href = pdfCacheState.url;
+    a.download = res.fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setMsg('msgPdf', '삼성화재 공식 청구서 PDF를 저장했습니다. 파일명: ' + res.fileName + ' (총 ' + res.pageCount + '페이지 · ' + fmtSize(res.bytes.length) + ')', 'ok');
+    toast('삼성화재 공식 청구서 PDF를 저장했습니다');
+  });
 
   $('btnSavePng').addEventListener('click', async function(){
     var btn = $('btnSavePng');
